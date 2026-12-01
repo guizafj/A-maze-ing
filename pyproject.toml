@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "maze generator in Python"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "mlx",
+]
 
 [dependency-groups]
 dev = [
@@ -15,3 +17,6 @@ dev = [
 
 [tool.mypy]
 exclude = ['(^|/)\.venv/']
+
+[tool.uv.sources]
+mlx = { path = "wheel/mlx-2.2-py3-none-any.whl" }

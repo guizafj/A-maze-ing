@@ -17,12 +17,15 @@ debug:
 
 # Deletes project caches, but keeps .venv and .git.
 clean:
-	find . -path './.venv' -prune -o -path './.git' -prune -o -type d \( -name '__pycache__' -o -name '.mypy_cache' -o -name '.pytest_cache' -o -name '.ruff_cache' -o -name '.venv' \) -prune -exec rm -rf {} +
+	find . -path './.venv' -prune -o -path './.git' -prune \
+		-o -type d \( -name '__pycache__' -o -name '.mypy_cache' -o -name  \
+		'.pytest_cache' -o -name '.ruff_cache' \) -prune -exec rm -rf {} +
 
 # Run flake8 and mypy with the requested options.
 lint:
 	uv run flake8 .
-	uv run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	uv run mypy . --warn-return-any --warn-unused-ignores \
+		--ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 # Run the same checks with mypy's strict mode.
 lint-strict:
