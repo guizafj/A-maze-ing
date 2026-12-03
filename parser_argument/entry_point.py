@@ -6,7 +6,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/30 19:22:46 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/03 20:09:24 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/03 21:28:15 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -55,23 +55,24 @@ def check_values_positives(config: dict[str, Any]) -> bool | None:
             raise ValueError(f"Negative values not allowed: {key}: {value}")
     return True
 
+
 def validate_entry_exit(config: dict[str, Any]) -> bool | None:
     count = 0
     if config["ENTRY"] != config["EXIT"]:
         if config["ENTRY"][0] < config["WIDTH"] \
-            and config["EXIT"][0] < config["WIDTH"]:
+                and config["EXIT"][0] < config["WIDTH"]:
             count += 1
             if config["ENTRY"][1] < config["HEIGHT"] \
-                and config["EXIT"][1] < config["HEIGHT"]:
+                    and config["EXIT"][1] < config["HEIGHT"]:
                 count += 1
             else:
-                raise ValueError (
+                raise ValueError(
                     f"The y entry: {config['ENTRY'][1]} and y exit"
                     f"{config['EXIT'][1]}cannot be May or "
                     f"equal to {config['HEIGHT']}"
                 )
         else:
-            raise ValueError (
+            raise ValueError(
                 f"The x entry {config['ENTRY'][0]} and x exit  "
                 f"{config['EXIT'][0]} cannot be May or "
                 f"equal to {config['WIDTH']}"
@@ -79,10 +80,11 @@ def validate_entry_exit(config: dict[str, Any]) -> bool | None:
         if count == 2:
             return True
     else:
-        raise ValueError (
+        raise ValueError(
             f"The entry: {config['ENTRY']} and  the exit: "
             f"{config['EXIT']} cannot be the same"
         )
+
 
 def values_to_default(config: dict[str, Any]) -> dict[str, Any]:
     if "SEED" not in config.keys():
