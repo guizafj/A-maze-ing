@@ -19,4 +19,4 @@ dev = [
 exclude = ['(^|/)\.venv/']
 
 [tool.uv.sources]
-mlx = { path = "wheel/mlx-2.2-py3-none-any.whl" }
+mlx = { path = "wheels/mlx-2.2-py3-none-any.whl" }
