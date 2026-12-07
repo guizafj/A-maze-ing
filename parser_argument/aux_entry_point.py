@@ -6,7 +6,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/02 08:42:34 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/03 19:08:06 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/03 20:37:27 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -21,7 +21,7 @@ def parser_line(line: str) -> tuple[str, str] | None:
     else:
         temp_tuple = tuple(line.split("=", 1))
         if len(temp_tuple) != 2:
-            raise SyntaxError(
+            raise ValueError(
                 f"Syntax error on line: {temp_tuple}"
             )
     return temp_tuple
@@ -39,7 +39,7 @@ def convert_coords(numbers: str) -> tuple[int, ...]:
     temp = list(numbers.split(","))
     result = list()
     if len(temp) != 2:
-        raise SyntaxError(
+        raise ValueError(
             f"Invalid values in: {temp} Check them and try again."
             f"The expected format is: (num,num)"
         )
@@ -57,7 +57,7 @@ def cast_to_boolean(state: str) -> bool | None:
     elif state == "FALSE":
         return False
     else:
-        raise SyntaxError(
+        raise ValueError(
             f"Syntax error in: {state} expected entry: True o False"
         )
 

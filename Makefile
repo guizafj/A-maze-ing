@@ -1,4 +1,4 @@
-.PHONY: install run debug clean lint lint-strict
+.PHONY: install run debug clean lint lint-strict tests
 
 # Creates or updates the project environment—typically .venv—and installs
 # dependencies, including tools from the development group.
@@ -12,7 +12,7 @@ run:
 # Start the same script using Python’s built-in debugger, `pdb`. Within the
 # debugger, you can type `h` to see help or `q` to exit.
 debug:
-	uv run python -m pdb "a_maze_in.py"
+	uv run python -m pdb "a_maze_ing.py"
 
 # Deletes project caches, but keeps .venv and .git.
 clean:
@@ -31,3 +31,7 @@ lint:
 lint-strict:
 	uv run flake8 .
 	uv run mypy . --strict
+
+tests:
+	uv run python -m pytest tests/ -v
+

@@ -1,0 +1,7 @@
+WIDTH=4
+HEIGHT=2
+ENTRY=0,0
+EXIT=3,1
+OUTPUT_FILE=maze.txt
+PERFECT=False
+seed=0
