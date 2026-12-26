@@ -10,9 +10,6 @@ authors = [
     {name = "saruiz-g"},
     {name = "fradiaz"}
 ]
-dependencies = [
-    "mlx",
-]
 
 [dependency-groups]
 dev = [

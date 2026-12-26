@@ -4,4 +4,5 @@ exclude =
     .venv,
     __pycache__,
     build,
-    dist
+    dist,
+    tests
