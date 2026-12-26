@@ -2,7 +2,7 @@
 
 ## 1. Propósito
 
-Este documento define las fronteras entre configuración, generación, exportación y visualización del proyecto. El generador disponible en `mazegen-1.0.0/` sirve como referencia de integración y como ejemplo del trabajo de los compañeros; no fija los nombres de métodos, clases ni atributos que deba tener nuestro generador.
+Este documento define las fronteras entre configuración, generación, exportación y visualización del proyecto. El generador disponible en `mazegen-1.0.0/` sirve como referencia de integración y como ejemplo del trabajo de los compañeros; no fija los nombres de métodos, clases ni atributos que deba tener nuestro generador, y no se entrega como paquete propio.
 
 La aplicación se ejecutará en terminal y dibujará el laberinto con caracteres y secuencias ANSI. La representación ANSI pertenece a la capa de visualización y no forma parte del modelo de datos ni del archivo de salida.
 
@@ -21,8 +21,8 @@ La aplicación se ejecutará en terminal y dibujará el laberinto con caracteres
 
 | Responsable | Propiedad principal | Entregables y límites |
 |---|---|---|
-| `fradiaz` | Configuración, aplicación, salida y visualización de terminal. | Leer, parsear y validar la configuración; coordinar el flujo desde `a_maze_ing.py`; adaptar la configuración al contrato acordado con el generador; implementar el renderizador ANSI y sus interacciones; escribir el archivo oficial; mantener pruebas de configuración, exportación y visualización; coordinar la integración y el entorno. No implementa ni cambia unilateralmente los algoritmos internos del generador. |
-| `saruiz-g` | Generación y lógica del laberinto. | Implementar los algoritmos de generación, los modos definidos para `PERFECT`, las reglas de conectividad y coherencia de paredes, el patrón `42` si lo exige el subject, y el cálculo de la solución; mantener pruebas de generación, modos, patrón, paredes y solución. Expone los datos acordados sin incorporar lógica de terminal ANSI ni de escritura del archivo de la aplicación. |
+| `fradiaz` | Configuración, aplicación, salida y visualización de terminal. | Leer, parsear y validar la configuración; coordinar el flujo desde `a_maze_ing.py`; adaptar la configuración al contrato acordado con el generador; implementar el renderizador ANSI y las interacciones mínimas de la sección 6; escribir el archivo oficial; mantener pruebas de configuración, exportación y visualización; coordinar la integración y el entorno. No implementa ni cambia unilateralmente los algoritmos internos del generador. |
+| `saruiz-g` | Generación y lógica del laberinto. | Implementar los algoritmos de generación, los modos definidos para `PERFECT`, las reglas del laberinto de la sección 5.1, el patrón `42` y el cálculo de la solución más corta; mantener pruebas de generación, modos, patrón, paredes y solución. Expone los datos acordados sin incorporar lógica de terminal ANSI ni de escritura del archivo de la aplicación. |
 | Ambos | Contrato e integración. | Acordar y revisar los tipos, nombres, valores predeterminados, errores e invariantes de la interfaz entre configuración y generador; integrar temprano usando el mismo contrato; revisar mutuamente los cambios y comprobar el cumplimiento del subject. |
 
 #### Acuerdos de colaboración
@@ -39,7 +39,7 @@ La aplicación se ejecutará en terminal y dibujará el laberinto con caracteres
 - La grilla se indexa como `grid[y][x]`; su alto es `HEIGHT` y cada fila tiene `WIDTH` celdas.
 - La representación canónica de una celda es una máscara entera de cuatro bits. Un bit a `1` indica que la pared correspondiente está cerrada; un bit a `0`, abierta.
 - La asignación de bits debe coincidir con el formato exigido para el archivo: Norte `1`, Este `2`, Sur `4`, Oeste `8`.
-- Las paredes compartidas por celdas vecinas deben ser coherentes. Los bordes exteriores deben respetar las reglas del subject.
+- Las paredes compartidas por celdas vecinas deben ser coherentes. Las paredes del borde exterior están siempre cerradas.
 - La grilla de máscaras es la fuente de verdad. Las filas hexadecimales, los caracteres visibles y los códigos ANSI son representaciones derivadas.
 
 ## 4. Contrato de configuración validada
@@ -65,19 +65,34 @@ La validación de coordenadas comprueba los límites y que entrada y salida sean
 
 El adaptador entrega al generador únicamente los parámetros que describen el laberinto: dimensiones, entrada, salida, modo, semilla y, si corresponde, algoritmo. No le entrega `OUTPUT_FILE` ni preferencias visuales.
 
-La implementación puede organizarse como una clase/objeto con estado generado, como en el ejemplo de los compañeros, o con otra forma equivalente. La aplicación no debe depender de nombres concretos del ejemplo; ambas partes deben acordar una interfaz propia antes de integrarse.
+El generador se implementa como una clase única (por ejemplo, `MazeGenerator`) dentro de un módulo independiente e importable, como exige el subject. La aplicación no debe depender de nombres concretos del ejemplo; ambas partes deben acordar una interfaz propia antes de integrarse.
 
 Una vez terminada la generación, la información mínima compartida con las capas consumidoras es:
 
 - Grilla rectangular de máscaras enteras, indexada como `[y][x]`.
 - Coordenadas de entrada y salida.
-- Solución válida entre esos extremos, expresada mediante pasos cardinales `N`, `E`, `S` y `W`.
-- Celdas de cualquier patrón reservado que el proyecto requiera destacar; si no se aplica tal patrón, la capa consumidora no debe inventarlo.
-- Avisos no fatales que la aplicación deba comunicar, si los hubiera.
+- Solución más corta entre esos extremos, expresada mediante pasos cardinales `N`, `E`, `S` y `W`.
+- Celdas del patrón `42`; si el tamaño no permite dibujarlo, el conjunto está vacío y la capa consumidora no debe inventarlo.
+- Avisos no fatales que la aplicación debe comunicar. Es obligatorio avisar cuando se omite el patrón `42` por falta de espacio; la aplicación imprime ese mensaje en la consola.
 
 La solución se mantiene en una única forma canónica. La lista de celdas recorridas puede derivarse de los pasos cuando la necesite el renderizador; no es obligatorio duplicarla en el resultado del generador. Del mismo modo, las filas hexadecimales se derivan de la grilla y no son un segundo estado obligatorio.
 
 Los errores de parámetros imposibles o de generación se propagan como excepciones descriptivas. Las capas internas no imprimen mensajes ni finalizan el proceso.
+
+### 5.1 Reglas del laberinto
+
+El generador garantiza estas reglas, que recogen los requisitos del subject:
+
+- Todas las celdas están conectadas entre sí, salvo las del patrón `42`.
+- No existe ninguna zona abierta de 3x3 celdas. Sí se permiten zonas de 2x3 o 3x2.
+- El patrón `42` es visible y está formado por celdas completamente cerradas (máscara `15`). Solo se omite si no cabe.
+- `ENTRY` y `EXIT` no pueden coincidir con celdas del patrón; si coinciden, se lanza una excepción.
+- La misma semilla con los mismos parámetros produce el mismo laberinto.
+
+| Modo | Reglas |
+|---|---|
+| `PERFECT=True` | Existe exactamente un camino entre la entrada y la salida, sin ningún bucle. |
+| `PERFECT=False` | Las cuatro esquinas y el centro son pasillos abiertos, hay al menos dos rutas independientes (bucles) y los callejones sin salida son escasos. Como bonus, no hay ninguno. |
 
 ## 6. Contrato del renderizador ANSI
 
@@ -89,9 +104,25 @@ El renderizador recibe los datos generados y el estado visual necesario para dib
 - La coordenada `(x, y)` debe corresponder a la misma celda que `grid[y][x]`.
 - Mostrar u ocultar elementos visuales no puede alterar el laberinto ni el resultado exportado.
 
+La vista muestra con claridad paredes, entrada, salida y solución. Mientras el programa está en ejecución, el usuario puede, como mínimo:
+
+- Regenerar un laberinto nuevo y mostrarlo.
+- Mostrar u ocultar el camino más corto.
+- Cambiar el color de las paredes.
+
+Destacar el patrón `42` con un color propio es opcional.
+
 ## 7. Contrato del archivo de salida
 
-El exportador construye el archivo oficial a partir de la grilla y los metadatos requeridos por el subject. Mantiene el formato hexadecimal y el orden de campos especificado allí. Las filas hexadecimales se calculan desde las máscaras; no se obtienen del renderizador ANSI.
+El exportador construye el archivo oficial a partir de la grilla y los metadatos requeridos por el subject. Mantiene este orden:
+
+1. `HEIGHT` líneas con `WIDTH` dígitos hexadecimales, uno por celda.
+2. Una línea vacía.
+3. Las coordenadas de entrada, como `x,y`.
+4. Las coordenadas de salida, como `x,y`.
+5. El camino más corto, con las letras `N`, `E`, `S` y `W`.
+
+Todas las líneas terminan en `\n`. Las filas hexadecimales se calculan desde las máscaras; no se obtienen del renderizador ANSI.
 
 El archivo no contiene códigos ANSI, caracteres decorativos de la vista ni controles interactivos. Una modificación del renderizador no debe cambiar los bytes del archivo de salida para una misma generación.
 
@@ -102,8 +133,10 @@ Antes de considerar una generación lista para renderizar o exportar, deben cump
 - La grilla tiene `HEIGHT` filas y cada fila tiene `WIDTH` celdas.
 - Cada celda contiene únicamente una máscara válida de cuatro bits.
 - Las paredes compartidas entre celdas vecinas son coherentes.
+- Las paredes del borde exterior están cerradas.
+- Se cumplen las reglas de la sección 5.1 para el modo solicitado.
 - Entrada y salida están dentro de la grilla y son distintas.
-- Cada paso de la solución atraviesa una pared abierta y el recorrido termina en la salida.
+- Cada paso de la solución atraviesa una pared abierta el recorrido empieza en la entrada, termina en la salida y no existe otro más corto.
 - La conversión a archivo y la conversión a vista parten de la misma grilla.
 
 Las pruebas de integración deben verificar el contrato entre configuración y generador, el recorrido de la solución, la coherencia de las paredes y la independencia entre salida de terminal y archivo oficial.
@@ -113,8 +146,28 @@ Las pruebas de integración deben verificar el contrato entre configuración y g
 El ejemplo puede orientar la forma de separar generación, solución y estructura de grilla, pero no fija para este proyecto:
 
 - Los nombres exactos de la clase, métodos, atributos o excepciones.
-- La selección de algoritmos, valores predeterminados o reglas de los modos.
+- La selección de algoritmos o los valores predeterminados.
 - Las dimensiones mínimas, las condiciones de patrones ni sus avisos.
 - Los glifos, disposición de celdas, colores o controles de la terminal.
 
 Esas decisiones se fijarán a partir del subject y de los acuerdos del equipo, y luego se reflejarán en este contrato antes de integrar implementaciones paralelas.
+
+## 10. Entrega y reutilización
+
+El subject exige estos elementos en la raíz del repositorio:
+
+- Paquete instalable con `pip`, llamado `mazegen-*` (`.whl` o `.tar.gz`), que incluye el módulo del generador y su documentación.
+- Todo lo necesario para volver a construir el paquete desde las fuentes en un entorno virtual limpio.
+- Documentación breve del generador: cómo instanciarlo, pasar parámetros como tamaño y semilla, y acceder a la estructura y a una solución. También se incluye en `README.md`.
+- `README.md` con las secciones que pide el subject.
+- `LICENSE.md` con una licencia que permita reutilizar y distribuir el generador.
+- `Makefile`, `.gitignore` y un archivo de configuración predeterminado.
+
+## 11. Decisiones pendientes del equipo
+
+| Decisión | Acuerdo |
+|---|---|
+| Nombres de la clase, los métodos y los atributos del generador | Pendiente |
+| Algoritmo predeterminado cuando `ALGORITHM` es `None` | Pendiente |
+| Semilla que se usa al regenerar si `SEED` está fijada; con la misma saldría el mismo laberinto | Pendiente |
+| Si al regenerar se vuelve a escribir `OUTPUT_FILE` | Pendiente |
