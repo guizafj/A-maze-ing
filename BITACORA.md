@@ -149,5 +149,22 @@ Se actualiza `Contract.md` para continuar el desarrollo con una visualización e
 - Acordar la API concreta del generador propio conforme a `Contract.md`.
 - Adaptar el flujo entre configuración validada, generador, exportador y renderizador.
 - Definir y probar los caracteres, colores y estrategia de redibujado de la terminal, sin fijarlos en el modelo de datos.
-- Revisar si la dependencia `mlx` de `pyproject.toml` sigue siendo necesaria; esta actualización documental no la elimina.
+- Resuelto el 2026-12-26: retirar la dependencia `mlx` y su wheel local, ya que la visualización será ANSI y no hay imports de `mlx` en el código de la aplicación.
 - Añadir pruebas de integración para las invariantes de grilla, solución, exportación y separación de ANSI.
+
+## 7. Retirada de MiniLibX y verificación del entorno (2026-12-26)
+
+Se eliminó `mlx` de las dependencias del proyecto porque la visualización acordada se hará en terminal ANSI. El wheel estaba en una ruta local ausente del repositorio y excluida por `.gitignore`, lo que impedía que otros clones resolvieran el entorno. Se regeneraron `uv.lock` y `requirements.txt` sin esa dependencia.
+
+### Comprobaciones
+
+- `make tests`: correcto, 90 pruebas pasan después de actualizar el lockfile.
+- `make lint`: bloqueado por flake8 en `parser_argument/__init__.py` (`F401`, import de `validate_input` no usado según flake8).
+- mypy ejecutado por separado: informa 64 errores existentes, incluidos retornos opcionales incompatibles con el uso, una asignación incorrecta en `a_maze_ing.py` y tests sin anotaciones.
+
+### Pendiente para habilitar CI y reglas requeridas en PR
+
+- Resolver el baseline de flake8 y decidir si mypy se incorporará como check obligatorio ahora o después de corregir sus errores.
+- Añadir un workflow que ejecute al menos las pruebas en pull requests a `main` y en pushes a `main`.
+- Publicar el workflow y luego marcar su check como requerido en las reglas de `main`.
+- Integrar los cambios de `docs` a `main` mediante PR; actualizar otras ramas desde `main` después de la integración para evitar divergencias paralelas.

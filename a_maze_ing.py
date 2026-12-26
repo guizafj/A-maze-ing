@@ -6,7 +6,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/24 21:48:03 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/07 18:48:17 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/07 19:04:49 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -26,7 +26,8 @@ def main() -> None:
             print(config_init)
     else:
         print(
-            "Enter the necessary parameters: \"config.txt\""
+            "[Error] Enter the necessary parameters: \"config.txt\"",
+            file=sys.stderr
             )
 
 

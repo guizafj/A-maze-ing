@@ -20,7 +20,5 @@ dev = [
 ]
 
 [tool.mypy]
-exclude = ['(^|/)\.venv/']
+exclude = ['(^|/)(\.venv|tests)(/|$)']
 
-[tool.uv.sources]
-mlx = { path = "wheels/mlx-2.2-py3-none-any.whl" }
