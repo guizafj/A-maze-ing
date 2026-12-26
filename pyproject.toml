@@ -10,6 +10,7 @@ authors = [
     {name = "saruiz-g"},
     {name = "fradiaz"}
 ]
+dependencies = []
 
 [dependency-groups]
 dev = [
@@ -21,4 +22,3 @@ dev = [
 
 [tool.mypy]
 exclude = ['(^|/)(\.venv|tests)(/|$)']
-
