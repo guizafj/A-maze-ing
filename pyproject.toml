@@ -1,0 +1,23 @@
+[project]
+name = "a-maze-ing"
+version = "0.1.0"
+description = "maze generator in Python"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mlx",
+]
+
+[dependency-groups]
+dev = [
+    "flake8>=7.4.1",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+]
+
+[tool.mypy]
+exclude = ['(^|/)\.venv/']
+
+[tool.uv.sources]
+mlx = { path = "wheels/mlx-2.2-py3-none-any.whl" }
