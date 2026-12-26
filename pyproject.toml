@@ -4,9 +4,7 @@ version = "0.1.0"
 description = "maze generator in Python"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = [
-    "mlx",
-]
+
 
 [dependency-groups]
 dev = [
