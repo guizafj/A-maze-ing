@@ -1,125 +1,222 @@
+#!/usr/bin/env python3
 # ########################################################################### #
-#   shebang: 0                                                                #
+#   shebang: 1                                                                #
 #                                                          :::      ::::::::  #
 #   entry_point.py                                       :+:      :+:    :+:  #
 #                                                      +:+ +:+         +:+    #
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
-#   Created: 2026/11/30 19:22:46 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/03 21:28:15 by fradiaz            ###   ########.fr      #
+#   Created: 2026/12/27 00:29:38 by fradiaz             #+#    #+#            #
+#   Updated: 2026/12/27 00:29:39 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
+"""Configuration file reader and validator for A-Maze-ing."""
+
+import sys
 from typing import Any
-from .aux_entry_point import parser_line, cast_values_to_dict
+
+from aux_entry_point import cast_values_to_dict, parser_line
+
+REQUIRED_KEYS: tuple[str, ...] = (
+    "WIDTH",
+    "HEIGHT",
+    "ENTRY",
+    "EXIT",
+    "OUTPUT_FILE",
+    "PERFECT",
+)
+
+OPTIONAL_KEYS: tuple[str, ...] = (
+    "SEED",
+    "ALGORITHM",
+    "DISPLAY_MODE",
+    "ANIMATE",
+    "MAX_DEAD_ENDS",
+)
+
+MIN_WIDTH_FOR_42: int = 9
+MIN_HEIGHT_FOR_42: int = 7
 
 
-def check_keys_inside(config: dict[str, Any]) -> dict[str, Any] | None:
-    to_validate = (
-        "WIDTH", "HEIGHT", "ENTRY",
-        "EXIT", "OUTPUT_FILE", "PERFECT"
-        )
-    for word in to_validate:
-        if word not in config.keys():
+def check_keys_inside(config: dict[str, Any]) -> None:
+    """Verify that all mandatory configuration keys are present.
+
+    Args:
+        config: Dictionary of parsed configuration entries.
+
+    Raises:
+        ValueError: If any mandatory key is missing.
+    """
+    for key in REQUIRED_KEYS:
+        if key not in config:
             raise ValueError(
-                f"Incomplete basic keys. "
-                f"it is necessary to include: {word}")
-    return config
-
-
-def check_values_positives(config: dict[str, Any]) -> bool | None:
-    for key, value in config.items():
-        if key == "WIDTH" and value >= 0:
-            if value == 0:
-                raise ValueError(f"0 not allowed: {key}: {value}")
-            continue
-        elif key == "HEIGHT" and value >= 0:
-            if value == 0:
-                raise ValueError(f"0 not allowed: {key}: {value}")
-            continue
-        elif key == "ENTRY" and value[0] >= 0 and value[1] >= 0:
-            continue
-        elif key == "EXIT" and value[0] >= 0 and value[1] >= 0:
-            continue
-        elif key == "OUTPUT_FILE":
-            continue
-        elif key == "PERFECT":
-            continue
-        elif key == "SEED" and value >= 0:
-            continue
-        elif key == "ALGORITHM":
-            continue
-        elif key == "DISPLAY MODE":
-            continue
-        else:
-            raise ValueError(f"Negative values not allowed: {key}: {value}")
-    return True
-
-
-def validate_entry_exit(config: dict[str, Any]) -> bool | None:
-    count = 0
-    if config["ENTRY"] != config["EXIT"]:
-        if config["ENTRY"][0] < config["WIDTH"] \
-                and config["EXIT"][0] < config["WIDTH"]:
-            count += 1
-            if config["ENTRY"][1] < config["HEIGHT"] \
-                    and config["EXIT"][1] < config["HEIGHT"]:
-                count += 1
-            else:
-                raise ValueError(
-                    f"The y entry: {config['ENTRY'][1]} and y exit"
-                    f"{config['EXIT'][1]}cannot be May or "
-                    f"equal to {config['HEIGHT']}"
-                )
-        else:
-            raise ValueError(
-                f"The x entry {config['ENTRY'][0]} and x exit  "
-                f"{config['EXIT'][0]} cannot be May or "
-                f"equal to {config['WIDTH']}"
+                f"Missing mandatory configuration key: {key}"
             )
-        if count == 2:
-            return True
-    else:
+
+
+def check_unknown_keys(config: dict[str, Any]) -> None:
+    """Reject unknown configuration keys to catch typos early.
+
+    Args:
+        config: Dictionary of parsed configuration entries.
+
+    Raises:
+        ValueError: If an unrecognized key is present.
+    """
+    allowed = set(REQUIRED_KEYS) | set(OPTIONAL_KEYS)
+    for key in config:
+        if key not in allowed:
+            raise ValueError(f"Unknown configuration key: {key}")
+
+
+def check_values_validity(config: dict[str, Any]) -> None:
+    """Validate ranges, types, and non-empty requirements for config values.
+
+    Args:
+        config: Dictionary of typed configuration entries.
+
+    Raises:
+        ValueError: If any value violates domain constraints.
+    """
+    if config["WIDTH"] <= 0:
+        raise ValueError(f"WIDTH must be greater than 0, got {config['WIDTH']}")
+    if config["HEIGHT"] <= 0:
         raise ValueError(
-            f"The entry: {config['ENTRY']} and  the exit: "
-            f"{config['EXIT']} cannot be the same"
+            f"HEIGHT must be greater than 0, got {config['HEIGHT']}"
+        )
+
+    entry_x, entry_y = config["ENTRY"]
+    exit_x, exit_y = config["EXIT"]
+    if entry_x < 0 or entry_y < 0:
+        raise ValueError(
+            f"ENTRY coordinates cannot be negative, got {config['ENTRY']}"
+        )
+    if exit_x < 0 or exit_y < 0:
+        raise ValueError(
+            f"EXIT coordinates cannot be negative, got {config['EXIT']}"
+        )
+
+    output_file = config["OUTPUT_FILE"]
+    if not isinstance(output_file, str) or not output_file.strip():
+        raise ValueError("OUTPUT_FILE cannot be empty")
+
+    if not isinstance(config["PERFECT"], bool):
+        raise ValueError("PERFECT must be a boolean (True or False)")
+
+    if "SEED" in config and config["SEED"] is not None:
+        if config["SEED"] < 0:
+            raise ValueError(
+                f"SEED cannot be negative, got {config['SEED']}"
+            )
+
+    if "MAX_DEAD_ENDS" in config and config["MAX_DEAD_ENDS"] is not None:
+        if config["MAX_DEAD_ENDS"] < 0:
+            raise ValueError(
+                "MAX_DEAD_ENDS cannot be negative, "
+                f"got {config['MAX_DEAD_ENDS']}"
+            )
+
+
+def validate_entry_exit(config: dict[str, Any]) -> None:
+    """Ensure ENTRY and EXIT are distinct and within maze boundaries.
+
+    Args:
+        config: Dictionary of typed configuration entries.
+
+    Raises:
+        ValueError: If ENTRY equals EXIT or either is out of bounds.
+    """
+    entry = config["ENTRY"]
+    exit_pos = config["EXIT"]
+    width = config["WIDTH"]
+    height = config["HEIGHT"]
+
+    if entry == exit_pos:
+        raise ValueError(
+            f"ENTRY {entry} and EXIT {exit_pos} cannot be the same cell"
+        )
+    if entry[0] >= width or exit_pos[0] >= width:
+        raise ValueError(
+            f"X coordinate out of bounds (must be < {width}): "
+            f"ENTRY={entry}, EXIT={exit_pos}"
+        )
+    if entry[1] >= height or exit_pos[1] >= height:
+        raise ValueError(
+            f"Y coordinate out of bounds (must be < {height}): "
+            f"ENTRY={entry}, EXIT={exit_pos}"
+        )
+
+
+def check_42_pattern_size(config: dict[str, Any]) -> None:
+    """Warn on stderr if the maze is too small to draw the '42' pattern.
+
+    Args:
+        config: Dictionary of typed configuration entries.
+    """
+    if (
+        config["WIDTH"] < MIN_WIDTH_FOR_42
+        or config["HEIGHT"] < MIN_HEIGHT_FOR_42
+    ):
+        print(
+            "Warning: maze size is too small to display the '42' pattern "
+            f"(minimum {MIN_WIDTH_FOR_42}x{MIN_HEIGHT_FOR_42}). "
+            "The pattern will be omitted.",
+            file=sys.stderr,
         )
 
 
 def values_to_default(config: dict[str, Any]) -> dict[str, Any]:
-    if "SEED" not in config.keys():
-        config["SEED"] = None
-    if "ALGORITHM" not in config.keys():
-        config["ALGORITHM"] = None
-    if "DISPLAY MODE" not in config.keys():
-        config["DISPLAY MODE"] = None
+    """Populate default values for optional configuration keys.
+
+    Args:
+        config: Dictionary of validated configuration entries.
+
+    Returns:
+        The configuration dictionary with optional defaults set.
+    """
+    defaults: dict[str, Any] = {
+        "SEED": None,
+        "ALGORITHM": None,
+        "DISPLAY_MODE": None,
+        "ANIMATE": False,
+        "MAX_DEAD_ENDS": None,
+    }
+    for key, default_value in defaults.items():
+        config.setdefault(key, default_value)
     return config
 
 
-def validate_input(path: str) -> dict[str, Any] | None:
-    raw_config = {}
-    try:
-        with open(path, "r") as file:
-            for line in file:
-                temp_tuple = parser_line(line.strip())
-                if temp_tuple is None:
-                    continue
-                if not temp_tuple[0].upper() in raw_config:
-                    raw_config[temp_tuple[0].strip().upper()] = \
-                        temp_tuple[1].strip()
-                else:
-                    raise ValueError(
-                        f"Duplicate key: {temp_tuple} "
-                        f"only one key of each type is allowed."
-                    )
-    except OSError as error:
-        raise (error)
-    else:
-        cast_values_to_dict(raw_config)
-        check_keys_inside(raw_config)
-        if not check_values_positives(raw_config):
-            raise ValueError()
-        if not validate_entry_exit(raw_config):
-            raise ValueError()
-        raw_config = values_to_default(raw_config)
-    return raw_config
+def validate_input(path: str) -> dict[str, Any]:
+    """Read, parse, cast, and validate a configuration file.
+
+    Args:
+        path: Path to the configuration file.
+
+    Returns:
+        Validated dictionary containing all mandatory and optional keys.
+
+    Raises:
+        OSError: If the configuration file cannot be opened or read.
+        ValueError: If syntax, keys, types, or value constraints are invalid.
+    """
+    raw_config: dict[str, str] = {}
+    with open(path, "r", encoding="utf-8") as file:
+        for line in file:
+            parsed_pair = parser_line(line)
+            if parsed_pair is None:
+                continue
+            key, value = parsed_pair
+            if key in raw_config:
+                raise ValueError(
+                    f"Duplicate key '{key}': only one entry per key is allowed"
+                )
+            raw_config[key] = value
+
+    check_keys_inside(raw_config)
+    check_unknown_keys(raw_config)
+    config = cast_values_to_dict(raw_config)
+    check_values_validity(config)
+    validate_entry_exit(config)
+    check_42_pattern_size(config)
+    return values_to_default(config)
