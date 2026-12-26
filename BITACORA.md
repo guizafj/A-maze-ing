@@ -125,3 +125,29 @@ flowchart TD
 3. **Inyección por defecto de `SEED`**:
    - Inyectar `"SEED": None` si no vino presente en la configuración.
 4. **Retorno definitivo del diccionario validado** al orquestador `a_maze_ing.py`.
+
+## 6. Actualización del contrato de datos y la visualización (2026-12-26)
+
+Se actualiza `Contract.md` para continuar el desarrollo con una visualización en terminal mediante caracteres y secuencias ANSI. El generador disponible de ejemplo sirve para observar una posible organización entre generación, grilla y solución, pero no define la API ni las reglas del generador que implementará el equipo.
+
+### Decisiones vigentes
+
+1. **La grilla es la fuente de verdad**: el modelo compartido conserva una grilla rectangular de máscaras enteras de cuatro bits, indexada como `grid[y][x]`. La vista de terminal y la serialización hexadecimal se derivan de ella.
+2. **Responsabilidades separadas**: el generador produce el laberinto y su solución; el exportador crea el archivo oficial; el renderizador dibuja en terminal. Ni los códigos ANSI ni los caracteres de visualización entran en el modelo o en el archivo.
+3. **Solución sin datos redundantes obligatorios**: se conserva una secuencia cardinal como representación canónica del camino. El renderizador puede derivar las celdas recorridas; no se requiere duplicar esa lista ni las filas hexadecimales en la salida del generador.
+4. **Configuración independiente de la presentación**: `OUTPUT_FILE` se reserva para la aplicación/exportador. `DISPLAY MODE` no forma parte del contrato mientras solo exista la vista ANSI; los parámetros visuales pertenecen al renderizador.
+5. **Integración desacoplada del ejemplo**: antes de integrar el generador propio, el equipo debe acordar nombres y tipos de su API. Los mínimos de tamaño, defaults, algoritmos y políticas de patrones se deciden según el subject y la implementación acordada, no por copiar restricciones del ejemplo.
+
+### Decisiones históricas supersedidas
+
+- El uso de MiniLibX como motor visual deja de ser el enfoque acordado para esta etapa; la vista prevista es de terminal ANSI.
+- No se exige que el generador devuelva un diccionario ni campos duplicados como filas hexadecimales y coordenadas de ruta.
+- Los nombres concretos y los métodos de `mazegen-1.0.0/` son ilustrativos, no parte del contrato público del proyecto.
+
+### Pendiente de integración
+
+- Acordar la API concreta del generador propio conforme a `Contract.md`.
+- Adaptar el flujo entre configuración validada, generador, exportador y renderizador.
+- Definir y probar los caracteres, colores y estrategia de redibujado de la terminal, sin fijarlos en el modelo de datos.
+- Revisar si la dependencia `mlx` de `pyproject.toml` sigue siendo necesaria; esta actualización documental no la elimina.
+- Añadir pruebas de integración para las invariantes de grilla, solución, exportación y separación de ANSI.
