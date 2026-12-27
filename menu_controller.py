@@ -52,6 +52,7 @@ class SessionState:
     color_idx: int = 0
     colors: tuple[str, ...] = field(default_factory=lambda: WALL_COLORS)
     animate: bool = False
+    pattern_color_idx: int = WALL_COLORS.index("white")
 
     @property
     def wall_color(self) -> str:
@@ -62,6 +63,11 @@ class SessionState:
     def ansi_wall_color(self) -> int:
         """Return the ANSI foreground code for the selected wall color."""
         return ANSI_COLORS[self.wall_color]
+
+    @property
+    def ansi_pattern_color(self) -> int:
+        """Return the ANSI foreground code for the 42 color."""
+        return ANSI_COLORS[self.colors[self.pattern_color_idx]]
 
 
 def apply_action(state: SessionState, key: str) -> bool:
@@ -81,6 +87,10 @@ def apply_action(state: SessionState, key: str) -> bool:
         state.show_path = not state.show_path
     elif action == "C":
         state.color_idx = (state.color_idx + 1) % len(state.colors)
+    elif action == "F":
+        state.pattern_color_idx = (
+            (state.pattern_color_idx + 1) % len(state.colors)
+        )
     elif action == "R":
         on_step = None
         if state.animate:
@@ -89,6 +99,7 @@ def apply_action(state: SessionState, key: str) -> bool:
                 state.generator.exit_cell,
                 state.generator.pattern,
                 state.ansi_wall_color,
+                pattern_color=state.ansi_pattern_color,
             )
         state.generator.regenerate(on_step)
         state.player = state.entry
@@ -136,13 +147,17 @@ def run_menu(
             show_path=state.show_path,
             wall_color=state.ansi_wall_color,
             player=state.player,
+            pattern_color=state.ansi_pattern_color,
         )
         print(CLEAR + frame)
         for warning in state.generator.warnings:
             print(f"Warning: {warning}")
         if state.player == state.generator.exit_cell:
             print("You win!")
-        print("[WASD] Mover  [R] Regenerar  [P] Ruta  [C] Color  [Q] Salir")
+        print(
+            "[WASD] Mover  [R] Regenerar  [P] Ruta  "
+            "[C] Color  [F] Color 42  [Q] Salir"
+        )
         key = read_key()
         if not apply_action(state, key):
             break

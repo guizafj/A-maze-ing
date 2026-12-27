@@ -90,3 +90,13 @@ def test_regenerate_animates_only_when_enabled(animate: bool) -> None:
     apply_action(state, "r")
 
     assert (generator.on_step is not None) is animate
+
+
+def test_apply_action_changes_only_the_42_color() -> None:
+    state = SessionState(FakeGenerator(), entry=(0, 0), player=(0, 0))
+    wall, pattern = state.ansi_wall_color, state.ansi_pattern_color
+
+    assert apply_action(state, "f")
+
+    assert state.ansi_pattern_color != pattern
+    assert state.ansi_wall_color == wall

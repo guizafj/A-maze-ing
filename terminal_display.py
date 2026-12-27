@@ -93,6 +93,7 @@ def render_maze(
     show_path: bool = True,
     wall_color: int = 36,
     player: tuple[int, int] | None = None,
+    pattern_color: int = 37,
 ) -> str:
     """Build and return the complete maze drawing as ANSI-styled text.
 
@@ -165,7 +166,7 @@ def render_maze(
             elif show_path and cell in path_cells:
                 mark = _paint("..", 33)
             elif cell in pattern:
-                mark = _paint("##", 37)
+                mark = _paint("##", pattern_color)
             else:
                 mark = "  "
             middle.extend((
@@ -192,6 +193,7 @@ def make_animator(
     pattern: set[tuple[int, int]],
     wall_color: int = 36,
     delay: float = 0.02,
+    pattern_color: int = 37,
 ) -> Callable[[list[list[int]]], None]:
     """Build a generation-step callback that draws the unfinished maze."""
     steps = 0
@@ -207,7 +209,10 @@ def make_animator(
             grid=grid, entry=entry, exit_cell=exit_cell,
             path="", pattern=pattern,
         )
-        frame = render_maze(view, show_path=False, wall_color=wall_color)
+        frame = render_maze(
+            view, show_path=False, wall_color=wall_color,
+            pattern_color=pattern_color,
+        )
         print(CLEAR + frame, flush=True)
         time.sleep(delay)
 

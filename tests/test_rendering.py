@@ -86,3 +86,17 @@ def test_animator_draws_frames_for_every_algorithm(
     ))
 
     assert capsys.readouterr().out.count("EE") > 1
+
+
+def test_render_maze_paints_42_with_its_own_color() -> None:
+    maze = SimpleNamespace(
+        grid=[[15, 15, 15]],
+        entry=(0, 0),
+        exit_cell=(2, 0),
+        path="",
+        pattern={(1, 0)},
+    )
+
+    rendered = render_maze(maze, show_path=False, pattern_color=35)
+
+    assert "\033[35m##" in rendered
