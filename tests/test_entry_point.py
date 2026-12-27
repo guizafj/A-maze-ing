@@ -14,7 +14,8 @@ import pytest
 
 from parser_argument.entry_point import (
     check_keys_inside,
-    check_values_positives,
+    check_unknown_keys,
+    check_values_validity,
     validate_entry_exit,
     values_to_default,
     validate_input,
@@ -42,7 +43,7 @@ def valid_config():
 # =========================
 
 def test_check_keys_inside_valid(valid_config):
-    assert check_keys_inside(valid_config) == valid_config
+    check_keys_inside(valid_config)
 
 
 @pytest.mark.parametrize("missing_key", [
@@ -61,11 +62,11 @@ def test_check_keys_inside_missing_key(valid_config, missing_key):
 
 
 # =========================
-# check_values_positives()
+# check_values_validity()
 # =========================
 
-def test_check_values_positives_valid(valid_config):
-    assert check_values_positives(valid_config) is True
+def test_check_values_validity_valid(valid_config):
+    check_values_validity(valid_config)
 
 
 @pytest.mark.parametrize("key, value", [
@@ -77,35 +78,35 @@ def test_check_values_positives_valid(valid_config):
     ("EXIT", (-1, 0)),
     ("EXIT", (0, -1)),
 ])
-def test_check_values_positives_negative(valid_config, key, value):
+def test_check_values_validity_negative(valid_config, key, value):
     valid_config[key] = value
 
     with pytest.raises(ValueError):
-        check_values_positives(valid_config)
+        check_values_validity(valid_config)
 
 
 @pytest.mark.parametrize("key", [
     "WIDTH",
     "HEIGHT",
 ])
-def test_check_values_positives_zero_dimensions(valid_config, key):
+def test_check_values_validity_zero_dimensions(valid_config, key):
     valid_config[key] = 0
 
     with pytest.raises(ValueError):
-        check_values_positives(valid_config)
+        check_values_validity(valid_config)
 
 
-def test_check_values_positives_zero_coordinates(valid_config):
+def test_check_values_validity_zero_coordinates(valid_config):
     valid_config["ENTRY"] = (0, 0)
 
-    assert check_values_positives(valid_config) is True
+    check_values_validity(valid_config)
 
 
-def test_check_values_positives_unknown_key(valid_config):
+def test_check_unknown_keys(valid_config):
     valid_config["UNKNOWN"] = "value"
 
     with pytest.raises(ValueError):
-        check_values_positives(valid_config)
+        check_unknown_keys(valid_config)
 
 
 # =========================
@@ -113,7 +114,7 @@ def test_check_values_positives_unknown_key(valid_config):
 # =========================
 
 def test_validate_entry_exit_valid(valid_config):
-    assert validate_entry_exit(valid_config) is True
+    validate_entry_exit(valid_config)
 
 
 def test_validate_entry_exit_same_coordinates(valid_config):
@@ -160,19 +161,19 @@ def test_values_to_default_adds_missing_values(valid_config):
 
     assert result["SEED"] is None
     assert result["ALGORITHM"] is None
-    assert result["DISPLAY MODE"] is None
+    assert result["DISPLAY_MODE"] is None
 
 
 def test_values_to_default_preserves_existing_values(valid_config):
     valid_config["SEED"] = 42
     valid_config["ALGORITHM"] = "DFS"
-    valid_config["DISPLAY MODE"] = "ASCII"
+    valid_config["DISPLAY_MODE"] = "ASCII"
 
     result = values_to_default(valid_config)
 
     assert result["SEED"] == 42
     assert result["ALGORITHM"] == "DFS"
-    assert result["DISPLAY MODE"] == "ASCII"
+    assert result["DISPLAY_MODE"] == "ASCII"
 
 
 # =========================
@@ -201,7 +202,7 @@ def test_validate_input_valid_file(tmp_path):
     assert result["PERFECT"] is True
     assert result["SEED"] is None
     assert result["ALGORITHM"] is None
-    assert result["DISPLAY MODE"] is None
+    assert result["DISPLAY_MODE"] is None
 
 
 def test_validate_input_with_comments(tmp_path):
@@ -261,7 +262,7 @@ def test_validate_input_missing_keys(tmp_path):
         "HEIGHT=8\n"
     )
 
-    with pytest.raises(ValueError, match="Incomplete basic keys"):
+    with pytest.raises(ValueError, match="Missing mandatory configuration key"):
         validate_input(str(config_file))
 
 

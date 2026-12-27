@@ -8,11 +8,7 @@
 
 ### 1.2 Entorno y Gestión de Paquetes
 - Se utiliza `uv` como gestor de paquetes.
-- La dependencia local `mlx-2.2-py3-none-any.whl` se ubica dentro de la carpeta `./wheels/` y se registra mediante:
-  ```bash
-  uv add ./wheels/mlx-2.2-py3-none-any.whl
-  ```
-  Esto permite que `pyproject.toml` mantenga la referencia local y `make install` ejecute `uv sync --group dev` de manera reproducible.
+- Inicialmente se probó MiniLibX desde un wheel local en `./wheels/`. Esa dependencia se retiró el 2026-12-26; el wheel conservado en el repositorio no forma parte de las dependencias activas. La decisión vigente está documentada en la sección 7.
 
 ---
 
@@ -105,7 +101,7 @@ flowchart TD
 
 | Duda / Cuestión Planteada | Respuesta / Solución Aceptada |
 |---------------------------|-------------------------------|
-| **¿Cómo usar `mlx-2.2-py3-none-any.whl` con `uv` sin dejarlo en la raíz?** | Mover el `.whl` a una carpeta `./wheels/` y ejecutar `uv add ./wheels/mlx-2.2-py3-none-any.whl`. La ruta se registra en `pyproject.toml`. |
+| **¿Cómo se probó `mlx-2.2-py3-none-any.whl` con `uv`?** | Históricamente se movió a `./wheels/` y se probó con `uv add`; esa dependencia se retiró después y ya no debe tratarse como activa. |
 | **¿Dónde se almacena el resultado de `.split()` en Python?** | Retorna una lista nativa (`list`). Se accede por índice (`[0]` para la clave, `[1]` para el valor) y su tamaño se verifica con `len()`. |
 | **¿Por qué capturar errores con `print()` dentro de `validate_input` rompía el flujo?** | Al hacer `except SyntaxError:` y luego `print(error)`, la excepción se consumía en ese punto, silenciando el fallo y dejando que el bucle continuara procesando líneas corruptas. |
 | **¿Existe riesgo de dependencia circular al propagar errores a `a_maze_ing.py`?** | No. `a_maze_ing.py` importa `entry_point.py`. Cuando `entry_point.py` lanza una excepción, Python desapila llamadas hacia `a_maze_ing.py` sin que el parser necesite importar nada del módulo principal. |
@@ -125,7 +121,6 @@ flowchart TD
 3. **Inyección por defecto de `SEED`**:
    - Inyectar `"SEED": None` si no vino presente en la configuración.
 4. **Retorno definitivo del diccionario validado** al orquestador `a_maze_ing.py`.
-
 ## 6. Actualización del contrato de datos y la visualización (2026-12-26)
 
 Se actualiza `Contract.md` para continuar el desarrollo con una visualización en terminal mediante caracteres y secuencias ANSI. El generador disponible de ejemplo sirve para observar una posible organización entre generación, grilla y solución, pero no define la API ni las reglas del generador que implementará el equipo.

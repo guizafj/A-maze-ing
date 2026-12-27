@@ -19,7 +19,6 @@ lib64/
 parts/
 sdist/
 var/
-wheels/
 share/python-wheels/
 *.egg-info/
 .installed.cfg
@@ -221,4 +220,4 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-Bitacora.md
+BITACORA.md

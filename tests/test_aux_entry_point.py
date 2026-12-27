@@ -41,7 +41,7 @@ def test_parser_line_valid():
 
 
 def test_parser_line_with_spaces():
-    assert parser_line(" WIDTH = 10 ") == (" WIDTH ", " 10 ")
+    assert parser_line(" WIDTH = 10 ") == ("WIDTH", "10")
 
 
 def test_parser_line_multiple_equal_signs():
@@ -122,16 +122,16 @@ def test_convert_coords_invalid(value):
 @pytest.mark.parametrize("value, expected", [
     ("TRUE", True),
     ("FALSE", False),
+    ("True", True),
+    ("False", False),
+    ("true", True),
+    ("false", False),
 ])
 def test_cast_to_boolean_valid(value, expected):
     assert cast_to_boolean(value) is expected
 
 
 @pytest.mark.parametrize("value", [
-    "true",
-    "false",
-    "True",
-    "False",
     "yes",
     "no",
     "",
