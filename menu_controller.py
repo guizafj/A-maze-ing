@@ -1,8 +1,8 @@
-"""State and key-action loop for the extended terminal menu.
+"""State and key-action loop for the interactive terminal menu.
 
-This module is separate from ``play.py``. It provides regeneration, path
-visibility, wall-color cycling, and player movement; the application must call
-``run_menu`` to use these controls.
+It provides regeneration, path visibility, wall-color cycling, 42-pattern color
+cycling, and player movement; the application calls ``run_menu`` to use these
+controls.
 """
 
 import sys
@@ -43,6 +43,8 @@ class SessionState:
         show_path: Whether the renderer should highlight the shortest route.
         color_idx: Index of the currently selected wall color.
         colors: Ordered palette cycled by the color action.
+        animate: Whether to animate the maze generation steps.
+        pattern_color_idx: Index of the currently selected 42-pattern color.
     """
 
     generator: Any
@@ -74,8 +76,9 @@ def apply_action(state: SessionState, key: str) -> bool:
     """Apply one menu key and report whether the menu should continue.
 
     ``WASD`` moves only through open walls, ``R`` regenerates and resets the
-    player, ``P`` toggles the path, and ``C`` advances the color palette.
-    ``Q`` and empty input request exit. Unknown keys leave the state unchanged.
+    player, ``P`` toggles the path, ``C`` advances the wall-color palette, and
+    ``F`` advances the 42-pattern color palette. ``Q`` and empty input request
+    exit. Unknown keys leave the state unchanged.
 
     Returns:
         False for quit; True for all other inputs.
@@ -155,8 +158,8 @@ def run_menu(
         if state.player == state.generator.exit_cell:
             print("You win!")
         print(
-            "[WASD] Mover  [R] Regenerar  [P] Ruta  "
-            "[C] Color  [F] Color 42  [Q] Salir"
+            "[WASD] Move  [R] Regenerate  [P] Route  "
+            "[C] Color  [F] Color 42  [Q] Leave"
         )
         key = read_key()
         if not apply_action(state, key):

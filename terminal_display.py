@@ -6,8 +6,6 @@ South=4, and West=8. A set bit means that wall is closed. ANSI styling is
 applied only to the returned display text; it never changes the maze data.
 
 The current view marks the entry, exit, optional shortest path, and 42 pattern.
-The ``tests/test_rendering.py`` fixture provides a small stand-in maze so this
-module can be tested while the production generator is still being completed.
 """
 
 import sys
@@ -103,6 +101,7 @@ def render_maze(
         wall_color: ANSI foreground color number for walls. Supported values
             are the standard and bright foreground colors in ``WALL_COLORS``.
         player: Optional ``(x, y)`` coordinate rendered as the player marker.
+        pattern_color: ANSI foreground color number for the 42 pattern.
 
     Returns:
         The drawing, with newline separators and ANSI escape sequences.
@@ -195,7 +194,20 @@ def make_animator(
     delay: float = 0.02,
     pattern_color: int = 37,
 ) -> Callable[[list[list[int]]], None]:
-    """Build a generation-step callback that draws the unfinished maze."""
+    """Build a generation-step callback that draws the unfinished maze.
+
+    Args:
+        entry: Entry cell as an ``(x, y)`` coordinate.
+        exit_cell: Exit cell as an ``(x, y)`` coordinate.
+        pattern: Coordinates of the cells used to draw 42; empty if omitted.
+        wall_color: ANSI foreground color code for walls. Supported values
+            are in ``WALL_COLORS``.
+        delay: Sleep duration in seconds between rendered animation frames.
+        pattern_color: ANSI foreground color number for the 42 pattern.
+
+    Returns:
+        A callable taking the current ``grid`` and rendering it to stdout.
+    """
     steps = 0
 
     def draw(grid: list[list[int]]) -> None:
