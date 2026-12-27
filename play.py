@@ -32,8 +32,9 @@ def read_key() -> str:
 
 
 def play(maze: MazeView) -> None:
+    """Let the user walk from the entry to the exit."""
     player = maze.entry
-    while player != maze.exit.cell:
+    while player != maze.exit_cell:
         print(CLEAR + render_maze(maze, show_path=False, player=player))
         print("W:up, A:left, S:down D:right    Q:exit")
         key = read_key()

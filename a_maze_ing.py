@@ -34,6 +34,8 @@ def main() -> None:
         maze = build_generator(config)
         maze.generate()
         play(maze)
+        for warning in maze.warnings:
+            print(f"Warning: {warning}", file=sys.stderr)
     except KeyboardInterrupt:
         print("\nBye!")
     except (OSError, ValueError) as error:
