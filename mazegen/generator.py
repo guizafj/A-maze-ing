@@ -2,6 +2,7 @@ import random
 from mazegen.algorithms import generate_dfs
 from mazegen.pattern import place_pattern
 from mazegen.solver import shortest_path
+from mazegen.braid import braid
 
 
 class MazeGenerator:
@@ -26,12 +27,13 @@ class MazeGenerator:
             raise ValueError("ENTRY and EXIT cannot be inside the 42")
         if not self.pattern:
             self.warnings.append("Maze too small: 42 pattern omitted")
+        if algorithm is not None and algorithm.lower() != "dfs":
+            raise ValueError(f"Unknown algorithm: {algorithm}")
 
     def generate(self) -> None:
         """Create a new maze and solve it."""
         self.grid = generate_dfs(self.width, self.height, self.pattern,
                                  self.rng)
-        if (self.perfect):
-            self.path = shortest_path(self.grid, self.entry, self.exit_cell)
-        else:
-            self.path = shortest_path(self.grid, self.entry, self.exit_cell)
+        if not self.perfect:
+            braid(self.grid, self.pattern, self.rng)
+        self.path = shortest_path(self.grid, self.entry, self.exit_cell)
