@@ -300,7 +300,7 @@ generator, the view and the integration were done at the end of the month.
 
 ### Use of AI
 
-**saruiz-g** used Claude (Anthropic) as a guide during the development of the
+**saruiz-g** IA as a guide during the development of the
 generator:
 
 - **Learning:** explanations of bit masks, DFS, BFS and terminal input, with
@@ -316,16 +316,10 @@ generator:
 - **Documentation:** the revision of the data contract and the draft of this
   README.
 
-**fradiaz** used GitHub Copilot as a programming and code-review assistant:
+**fradiaz** used AI as a programming and code-review assistant:
 
 - **Architecture and contracts:** defining clean module interfaces and data
   contracts between configuration parsing, terminal rendering, and maze generation.
-- **Parser and validation:** structuring input validation rules, line parsing,
-  type conversion, and boundary checks without crashes.
-- **Terminal display and interactivity:** implementing the pure ANSI renderer,
-  generation step animation (`make_animator`), non-blocking keyboard input loop
-  using `termios`/`tty`, player movement, and color palette cycling (walls and
-  42 pattern).
 - **Testing and quality:** developing test suites for the parser, menu actions,
   animation frame limits, and terminal restoration (`pytest`), as well as fixing
   `flake8` and strict `mypy` issues.
