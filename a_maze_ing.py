@@ -11,7 +11,7 @@ from typing import Any
 from mazegen import MazeGenerator
 from menu_controller import SessionState, read_key, run_menu
 from parser_argument.entry_point import validate_input
-from terminal_display import render_maze
+from terminal_display import render_maze, make_animator
 
 
 def write_maze(maze: MazeGenerator, path: str) -> None:
@@ -66,12 +66,16 @@ def main() -> None:
     try:
         config = validate_input(sys.argv[1])
         maze = build_generator(config)
-        maze.generate()
+        on_step = None
+        if config["ANIMATE"]:
+            on_step = make_animator(maze.entry, maze.exit_cell, maze.pattern)
+        maze.generate(on_step)
         write_maze(maze, config["OUTPUT_FILE"])
         state = SessionState(
             generator=maze,
             entry=maze.entry,
             player=maze.entry,
+            animate=config["ANIMATE"],
         )
         run_menu(state, read_key, render_maze)
     except KeyboardInterrupt:

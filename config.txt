@@ -5,3 +5,4 @@ EXIT=20,14
 OUTPUT_FILE=maze.txt
 PERFECT=False
 seed=2
+ANIMATE=True

@@ -9,8 +9,12 @@ class FakeGenerator:
         self.exit_cell = (2, 0)
         self.regeneration_count = 0
         self.warnings: list[str] = []
+        self.on_step: object = None
+        self.entry = (0, 0)
+        self.pattern: set[tuple[int, int]] = set()
 
-    def regenerate(self) -> None:
+    def regenerate(self, on_step: object = None) -> None:
+        self.on_step = on_step
         self.regeneration_count += 1
 
 

@@ -11,6 +11,7 @@ import tty
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
+from terminal_display import CLEAR, make_animator
 
 
 WALL_COLORS: tuple[str, ...] = ("cyan", "yellow", "green", "magenta", "white")
@@ -28,7 +29,6 @@ DELTAS: dict[str, tuple[int, int]] = {
     "S": (0, 1),
     "D": (1, 0),
 }
-CLEAR = "\033[H\033[J"
 
 
 @dataclass
@@ -51,6 +51,7 @@ class SessionState:
     show_path: bool = False
     color_idx: int = 0
     colors: tuple[str, ...] = field(default_factory=lambda: WALL_COLORS)
+    animate: bool = False
 
     @property
     def wall_color(self) -> str:
@@ -81,7 +82,15 @@ def apply_action(state: SessionState, key: str) -> bool:
     elif action == "C":
         state.color_idx = (state.color_idx + 1) % len(state.colors)
     elif action == "R":
-        state.generator.regenerate()
+        on_step = None
+        if state.animate:
+            on_step = make_animator(
+                state.generator.entry,
+                state.generator.exit_cell,
+                state.generator.pattern,
+                state.ansi_wall_color,
+            )
+        state.generator.regenerate(on_step)
         state.player = state.entry
     elif action in DELTAS:
         dx, dy = DELTAS[action]

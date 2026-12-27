@@ -11,6 +11,9 @@ module can be tested while the production generator is still being completed.
 """
 
 import sys
+import time
+from collections.abc import Callable
+from types import SimpleNamespace
 from typing import Protocol
 
 from mazegen.grid import DIRECTIONS
@@ -20,6 +23,8 @@ WALL_COLORS = frozenset({
     30, 31, 32, 33, 34, 35, 36, 37,
     90, 91, 92, 93, 94, 95, 96, 97,
 })
+CLEAR = "\033[H\033[J"
+MAX_FRAMES = 300
 
 
 class MazeView(Protocol):
@@ -179,6 +184,33 @@ def render_maze(
         ))
     lines.append("".join(bottom))
     return "\n".join(lines)
+
+
+def make_animator(
+    entry: tuple[int, int],
+    exit_cell: tuple[int, int],
+    pattern: set[tuple[int, int]],
+    wall_color: int = 36,
+    delay: float = 0.02,
+) -> Callable[[list[list[int]]], None]:
+    """Build a generation-step callback that draws the unfinished maze."""
+    steps = 0
+
+    def draw(grid: list[list[int]]) -> None:
+        """Draw one frame if this step is due."""
+        nonlocal steps
+        steps += 1
+        if steps % max(1, len(grid) * len(grid[0]) // MAX_FRAMES):
+            return
+        view = SimpleNamespace(
+            grid=grid, entry=entry, exit_cell=exit_cell,
+            path="", pattern=pattern,
+        )
+        frame = render_maze(view, show_path=False, wall_color=wall_color)
+        print(CLEAR + frame, flush=True)
+        time.sleep(delay)
+
+    return draw
 
 
 def show(
