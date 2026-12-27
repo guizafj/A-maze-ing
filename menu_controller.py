@@ -2,8 +2,6 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from terminal_display import MazeView
-
 WALL_COLORS: tuple[str, ...] = ("cyan", "yellow", "green", "magenta", "white")
 ANSI_COLORS: dict[str, int] = {
     "cyan": 36,
@@ -43,7 +41,7 @@ class SessionState:
 def apply_action(state: SessionState, key: str) -> bool:
     """Apply a single key press. Returns False to quit."""
     action = key.upper()
-    if action == "Q":
+    if action in ("Q", ""):
         return False
     if action == "P":
         state.show_path = not state.show_path
@@ -77,6 +75,9 @@ def run_menu(
             player=state.player,
         )
         print(CLEAR + frame)
+        if state.player == state.generator.exit_cell:
+            print("You win!")
+            break
         print("[WASD] Mover  [R] Regenerar  [P] Ruta  [C] Color  [Q] Salir")
         key = read_key()
         if not apply_action(state, key):

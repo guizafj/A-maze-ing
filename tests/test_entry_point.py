@@ -5,13 +5,8 @@
 #                                                      +:+ +:+         +:+    #
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
-<<<<<<<<< Temporary merge branch 1
-#   Created: 2026/12/27 00:44:19 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 01:41:55 by fradiaz            ###   ########.fr      #
-=========
 #   Created: 2026/12/03 21:04:16 by fradiaz             #+#    #+#            #
 #   Updated: 2026/12/27 02:20:52 by fradiaz            ###   ########.fr      #
->>>>>>>>> Temporary merge branch 2
 #                                                                             #
 # ########################################################################### #
 

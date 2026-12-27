@@ -45,6 +45,8 @@ class MazeGenerator:
             self.pattern,
             self.rng,
         )
+        if not self.perfect:
+            braid(self.grid, self.pattern, self.rng)
         self.path = shortest_path(self.grid, self.entry, self.exit_cell)
 
     def regenerate(self) -> None:

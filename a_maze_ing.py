@@ -22,6 +22,19 @@ from play import read_key
 from terminal_display import render_maze
 
 
+def write_maze(maze: MazeGenerator, path: str) -> None:
+    """Write the maze to a file in the format required by the subject."""
+    entry_x, entry_y = maze.entry
+    exit_x, exit_y = maze.exit_cell
+    with open(path, "w", encoding="utf-8", newline="\n") as file:
+        for row in maze.grid:
+            file.write("".join(format(cell, "x") for cell in row) + "\n")
+        file.write("\n")
+        file.write(f"{entry_x},{entry_y}\n")
+        file.write(f"{exit_x},{exit_y}\n")
+        file.write(f"{maze.path}\n")
+
+
 def build_generator(config: dict[str, Any]) -> MazeGenerator:
     """Translate the validated configuration into a maze generator."""
     return MazeGenerator(
@@ -50,15 +63,15 @@ def main() -> None:
         config = validate_input(sys.argv[1])
         maze = build_generator(config)
         maze.generate()
-        for warning in maze.warnings:
-            print(f"Warning: {warning}", file=sys.stderr)
-
+        write_maze(maze, config["OUTPUT_FILE"])
         state = SessionState(
             generator=maze,
             entry=maze.entry,
             player=maze.entry,
         )
         run_menu(state, read_key, render_maze)
+        for warning in maze.warnings:
+            print(f"Warning: {warning}", file=sys.stderr)
     except KeyboardInterrupt:
         print("\nBye!")
     except (OSError, ValueError) as error:
