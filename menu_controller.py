@@ -77,7 +77,6 @@ def run_menu(
         print(CLEAR + frame)
         if state.player == state.generator.exit_cell:
             print("You win!")
-            break
         print("[WASD] Mover  [R] Regenerar  [P] Ruta  [C] Color  [Q] Salir")
         key = read_key()
         if not apply_action(state, key):

@@ -49,14 +49,15 @@ def test_run_menu_exits_on_end_of_input_and_renders_player() -> None:
     assert render_kwargs["player"] == (1, 0)
 
 
-def test_run_menu_announces_victory_before_reading_next_key(capsys) -> None:
+def test_run_menu_stays_open_after_victory(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     generator = FakeGenerator()
     generator.exit_cell = (1, 0)
     state = SessionState(generator, entry=(0, 0), player=(1, 0))
+    keys = iter(["r", "q"])
 
-    def read_key() -> str:
-        pytest.fail("the menu should exit as soon as the player reaches the exit")
-
-    run_menu(state, read_key, lambda *_args, **_kwargs: "frame")
+    run_menu(state, lambda: next(keys), lambda *_args, **_kwargs: "frame")
 
     assert "You win!" in capsys.readouterr().out
+    assert generator.regeneration_count == 1
