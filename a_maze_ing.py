@@ -52,10 +52,9 @@ def main() -> None:
     except Exception as error:
         print(f"Unexpected error: {error}", file=sys.stderr)
         sys.exit(1)
-
-    # for warning in maze.warnings:
-    #     print(f"Warning: {warning}", file=sys.stderr)
-    # show(maze)
+    for warning in maze.warnings:
+    print(f"Warning: {warning}", file=sys.stderr)
+    show(maze)
 
 
 if __name__ == "__main__":
