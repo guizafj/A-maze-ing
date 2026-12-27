@@ -1,15 +1,3 @@
-# ########################################################################### #
-#   shebang: 0                                                                #
-#                                                          :::      ::::::::  #
-#   a_maze_ing.py                                        :+:      :+:    :+:  #
-#                                                      +:+ +:+         +:+    #
-#   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
-#                                                  +#+#+#+#+#+   +#+          #
-#   Created: 2026/11/24 21:48:03 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 05:22:34 by fradiaz            ###   ########.fr      #
-#                                                                             #
-# ########################################################################### #
-
 """Application entry point for configuration, generation, and play.
 
 The module validates the configuration, constructs :class:`MazeGenerator`,
