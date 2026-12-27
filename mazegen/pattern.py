@@ -1,8 +1,8 @@
 """Coordinates and placement rules for the maze's closed-cell 42 pattern."""
 
 PATTERN_42: list[str] = [
-    "X...XXX",
-    "X.....X",
+    "X.X.XXX",
+    "X.X...X",
     "XXX.XXX",
     "..X.X..",
     "..X.XXX",
