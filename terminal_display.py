@@ -87,6 +87,7 @@ def render_maze(
     *,
     show_path: bool = True,
     wall_color: int = 36,
+    player: tuple[int, int] | None = None,
 ) -> str:
     """Build and return the complete maze drawing as ANSI-styled text.
 
@@ -146,7 +147,9 @@ def render_maze(
             ))
 
             cell = (x, y)
-            if cell == entry:
+            if cell == player:
+                mark = _paint("@@", 35)
+            elif cell == entry:
                 mark = _paint("EE", 32)
             elif cell == exit_cell:
                 mark = _paint("XX", 31)
