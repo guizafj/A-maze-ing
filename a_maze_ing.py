@@ -14,15 +14,29 @@
 
 import sys
 from typing import Any
-
+from mazegen import MazeGenerator
 from parser_argument.entry_point import validate_input
+
+
+def build_generator(config: dict[str, Any]) -> MazeGenerator:
+    """Translate the validated configuration into a maze generator."""
+    return MazeGenerator(
+        width=config["WIDTH"],
+        height=config["HEIGHT"],
+        entry=config["ENTRY"],
+        exit_cell=config["EXIT"],
+        perfect=config["PERFECT"],
+        seed=config["SEED"],
+        algorithm=config["ALGORITHM"],
+    )
 
 
 def main() -> None:
     """Parse CLI arguments, validate the configuration file, and run."""
     if len(sys.argv) != 2:
         print(
-            'Error: invalid arguments. Usage: python3 a_maze_ing.py config.txt',
+            "Error: invalid arguments. Usage: "
+            "python3 a_maze_ing.py config.txt",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -30,6 +44,8 @@ def main() -> None:
     config: dict[str, Any]
     try:
         config = validate_input(sys.argv[1])
+        maze = build_generator(config)
+        maze.generate()
     except (OSError, ValueError) as error:
         print(f"Configuration error: {error}", file=sys.stderr)
         sys.exit(1)
@@ -37,7 +53,9 @@ def main() -> None:
         print(f"Unexpected error: {error}", file=sys.stderr)
         sys.exit(1)
 
-    print(config)
+    # for warning in maze.warnings:
+    #     print(f"Warning: {warning}", file=sys.stderr)
+    # show(maze)
 
 
 if __name__ == "__main__":

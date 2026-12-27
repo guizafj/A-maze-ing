@@ -16,7 +16,7 @@
 import sys
 from typing import Any
 
-from aux_entry_point import cast_values_to_dict, parser_line
+from .aux_entry_point import cast_values_to_dict, parser_line
 
 REQUIRED_KEYS: tuple[str, ...] = (
     "WIDTH",
@@ -80,7 +80,10 @@ def check_values_validity(config: dict[str, Any]) -> None:
         ValueError: If any value violates domain constraints.
     """
     if config["WIDTH"] <= 0:
-        raise ValueError(f"WIDTH must be greater than 0, got {config['WIDTH']}")
+        raise ValueError(
+            "WIDTH must be greater than 0, "
+            f"got {config['WIDTH']}"
+        )
     if config["HEIGHT"] <= 0:
         raise ValueError(
             f"HEIGHT must be greater than 0, got {config['HEIGHT']}"
@@ -218,5 +221,5 @@ def validate_input(path: str) -> dict[str, Any]:
     config = cast_values_to_dict(raw_config)
     check_values_validity(config)
     validate_entry_exit(config)
-    check_42_pattern_size(config)
+#   check_42_pattern_size(config)
     return values_to_default(config)

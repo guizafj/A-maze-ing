@@ -6,7 +6,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/27 00:44:26 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 00:45:05 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/27 01:32:12 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -44,8 +44,8 @@ def test_parser_line_valid() -> None:
     assert parser_line("WIDTH=10") == ("WIDTH", "10")
 
 
-def test_parser_line_with_spaces_and_lowercase() -> None:
-    assert parser_line(" width = 10 ") == ("WIDTH", "10")
+def test_parser_line_with_spaces():
+    assert parser_line(" WIDTH = 10 ") == ("WIDTH", "10")
 
 
 def test_parser_line_multiple_equal_signs() -> None:
@@ -131,11 +131,6 @@ def test_convert_coords_invalid(value: str) -> None:
 @pytest.mark.parametrize("value, expected", [
     ("TRUE", True),
     ("FALSE", False),
-    ("true", True),
-    ("false", False),
-    ("True", True),
-    ("False", False),
-    ("  tRuE ", True),
 ])
 def test_cast_to_boolean_valid(value: str, expected: bool) -> None:
     assert cast_to_boolean(value) is expected

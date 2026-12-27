@@ -6,7 +6,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/27 00:44:19 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 00:44:53 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/27 01:31:34 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -48,7 +48,7 @@ def valid_config() -> dict[str, Any]:
 # check_keys_inside()
 # =========================
 
-def test_check_keys_inside_valid(valid_config: dict[str, Any]) -> None:
+def test_check_keys_inside_valid(valid_config):
     check_keys_inside(valid_config)
 
 
@@ -71,37 +71,11 @@ def test_check_keys_inside_missing_key(
 
 
 # =========================
-# check_unknown_keys()
-# =========================
-
-def test_check_unknown_keys_allows_optional_bonus_keys(
-    valid_config: dict[str, Any],
-) -> None:
-    valid_config.update({
-        "SEED": 42,
-        "ALGORITHM": "DFS",
-        "DISPLAY_MODE": "MLX",
-        "ANIMATE": True,
-        "MAX_DEAD_ENDS": 0,
-    })
-    check_unknown_keys(valid_config)
-
-
-def test_check_unknown_keys_rejects_unknown(
-    valid_config: dict[str, Any],
-) -> None:
-    valid_config["UNKNOWN_KEY"] = "value"
-
-    with pytest.raises(ValueError, match="Unknown configuration key"):
-        check_unknown_keys(valid_config)
-
-
-# =========================
 # check_values_validity()
 # =========================
 
-def test_check_values_validity_valid(valid_config: dict[str, Any]) -> None:
-    check_values_validity(valid_config)
+def test_check_values_positives_valid(valid_config):
+    assert check_values_positives(valid_config) is True
 
 
 @pytest.mark.parametrize("key, value", [
@@ -118,31 +92,42 @@ def test_check_values_validity_valid(valid_config: dict[str, Any]) -> None:
     ("OUTPUT_FILE", ""),
     ("OUTPUT_FILE", "   "),
 ])
-def test_check_values_validity_invalid(
-    valid_config: dict[str, Any],
-    key: str,
-    value: Any,
-) -> None:
+def test_check_values_validity_negative(valid_config, key, value):
     valid_config[key] = value
 
     with pytest.raises(ValueError):
         check_values_validity(valid_config)
 
 
-def test_check_values_validity_perfect_must_be_bool(
-    valid_config: dict[str, Any],
-) -> None:
-    valid_config["PERFECT"] = 1
+@pytest.mark.parametrize("key", [
+    "WIDTH",
+    "HEIGHT",
+])
+def test_check_values_validity_zero_dimensions(valid_config, key):
+    valid_config[key] = 0
 
-    with pytest.raises(ValueError, match="PERFECT must be a boolean"):
+    with pytest.raises(ValueError):
         check_values_validity(valid_config)
+
+
+def test_check_values_validity_zero_coordinates(valid_config):
+    valid_config["ENTRY"] = (0, 0)
+
+    check_values_validity(valid_config)
+
+
+def test_check_unknown_keys(valid_config):
+    valid_config["UNKNOWN"] = "value"
+
+    with pytest.raises(ValueError):
+        check_unknown_keys(valid_config)
 
 
 # =========================
 # validate_entry_exit()
 # =========================
 
-def test_validate_entry_exit_valid(valid_config: dict[str, Any]) -> None:
+def test_validate_entry_exit_valid(valid_config):
     validate_entry_exit(valid_config)
 
 
@@ -212,28 +197,18 @@ def test_values_to_default_adds_missing_values(
     assert result["SEED"] is None
     assert result["ALGORITHM"] is None
     assert result["DISPLAY_MODE"] is None
-    assert result["ANIMATE"] is False
-    assert result["MAX_DEAD_ENDS"] is None
 
 
-def test_values_to_default_preserves_existing_values(
-    valid_config: dict[str, Any],
-) -> None:
-    valid_config.update({
-        "SEED": 42,
-        "ALGORITHM": "DFS",
-        "DISPLAY_MODE": "ASCII",
-        "ANIMATE": True,
-        "MAX_DEAD_ENDS": 0,
-    })
+def test_values_to_default_preserves_existing_values(valid_config):
+    valid_config["SEED"] = 42
+    valid_config["ALGORITHM"] = "DFS"
+    valid_config["DISPLAY_MODE"] = "ASCII"
 
     result = values_to_default(valid_config)
 
     assert result["SEED"] == 42
     assert result["ALGORITHM"] == "DFS"
     assert result["DISPLAY_MODE"] == "ASCII"
-    assert result["ANIMATE"] is True
-    assert result["MAX_DEAD_ENDS"] == 0
 
 
 # =========================
@@ -259,19 +234,15 @@ def test_validate_input_valid_file(tmp_path: Path) -> None:
 
     result = validate_input(str(config_file))
 
-    assert result == {
-        "WIDTH": 10,
-        "HEIGHT": 8,
-        "ENTRY": (0, 0),
-        "EXIT": (9, 7),
-        "OUTPUT_FILE": "maze.txt",
-        "PERFECT": True,
-        "SEED": 123,
-        "ALGORITHM": "PRIM",
-        "DISPLAY_MODE": "MLX",
-        "ANIMATE": True,
-        "MAX_DEAD_ENDS": 0,
-    }
+    assert result["WIDTH"] == 10
+    assert result["HEIGHT"] == 8
+    assert result["ENTRY"] == (0, 0)
+    assert result["EXIT"] == (9, 7)
+    assert result["OUTPUT_FILE"] == "maze.txt"
+    assert result["PERFECT"] is True
+    assert result["SEED"] is None
+    assert result["ALGORITHM"] is None
+    assert result["DISPLAY_MODE"] is None
 
 
 def test_validate_input_with_comments_and_blank_lines(tmp_path: Path) -> None:

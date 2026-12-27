@@ -8,11 +8,7 @@
 
 ### 1.2 Entorno y Gestión de Paquetes
 - Se utiliza `uv` como gestor de paquetes.
-- La dependencia local `mlx-2.2-py3-none-any.whl` se ubica dentro de la carpeta `./wheels/` y se registra mediante:
-  ```bash
-  uv add ./wheels/mlx-2.2-py3-none-any.whl
-  ```
-  Esto permite que `pyproject.toml` mantenga la referencia local y `make install` ejecute `uv sync --group dev` de manera reproducible.
+- Inicialmente se probó MiniLibX desde un wheel local en `./wheels/`. Esa dependencia se retiró el 2026-12-26; el wheel conservado en el repositorio no forma parte de las dependencias activas. La decisión vigente está documentada en la sección 7.
 
 ---
 
@@ -105,7 +101,7 @@ flowchart TD
 
 | Duda / Cuestión Planteada | Respuesta / Solución Aceptada |
 |---------------------------|-------------------------------|
-| **¿Cómo usar `mlx-2.2-py3-none-any.whl` con `uv` sin dejarlo en la raíz?** | Mover el `.whl` a una carpeta `./wheels/` y ejecutar `uv add ./wheels/mlx-2.2-py3-none-any.whl`. La ruta se registra en `pyproject.toml`. |
+| **¿Cómo se probó `mlx-2.2-py3-none-any.whl` con `uv`?** | Históricamente se movió a `./wheels/` y se probó con `uv add`; esa dependencia se retiró después y ya no debe tratarse como activa. |
 | **¿Dónde se almacena el resultado de `.split()` en Python?** | Retorna una lista nativa (`list`). Se accede por índice (`[0]` para la clave, `[1]` para el valor) y su tamaño se verifica con `len()`. |
 | **¿Por qué capturar errores con `print()` dentro de `validate_input` rompía el flujo?** | Al hacer `except SyntaxError:` y luego `print(error)`, la excepción se consumía en ese punto, silenciando el fallo y dejando que el bucle continuara procesando líneas corruptas. |
 | **¿Existe riesgo de dependencia circular al propagar errores a `a_maze_ing.py`?** | No. `a_maze_ing.py` importa `entry_point.py`. Cuando `entry_point.py` lanza una excepción, Python desapila llamadas hacia `a_maze_ing.py` sin que el parser necesite importar nada del módulo principal. |
@@ -125,3 +121,45 @@ flowchart TD
 3. **Inyección por defecto de `SEED`**:
    - Inyectar `"SEED": None` si no vino presente en la configuración.
 4. **Retorno definitivo del diccionario validado** al orquestador `a_maze_ing.py`.
+## 6. Actualización del contrato de datos y la visualización (2026-12-26)
+
+Se actualiza `Contract.md` para continuar el desarrollo con una visualización en terminal mediante caracteres y secuencias ANSI. El generador disponible de ejemplo sirve para observar una posible organización entre generación, grilla y solución, pero no define la API ni las reglas del generador que implementará el equipo.
+
+### Decisiones vigentes
+
+1. **La grilla es la fuente de verdad**: el modelo compartido conserva una grilla rectangular de máscaras enteras de cuatro bits, indexada como `grid[y][x]`. La vista de terminal y la serialización hexadecimal se derivan de ella.
+2. **Responsabilidades separadas**: el generador produce el laberinto y su solución; el exportador crea el archivo oficial; el renderizador dibuja en terminal. Ni los códigos ANSI ni los caracteres de visualización entran en el modelo o en el archivo.
+3. **Solución sin datos redundantes obligatorios**: se conserva una secuencia cardinal como representación canónica del camino. El renderizador puede derivar las celdas recorridas; no se requiere duplicar esa lista ni las filas hexadecimales en la salida del generador.
+4. **Configuración independiente de la presentación**: `OUTPUT_FILE` se reserva para la aplicación/exportador. `DISPLAY MODE` no forma parte del contrato mientras solo exista la vista ANSI; los parámetros visuales pertenecen al renderizador.
+5. **Integración desacoplada del ejemplo**: antes de integrar el generador propio, el equipo debe acordar nombres y tipos de su API. Los mínimos de tamaño, defaults, algoritmos y políticas de patrones se deciden según el subject y la implementación acordada, no por copiar restricciones del ejemplo.
+
+### Decisiones históricas supersedidas
+
+- El uso de MiniLibX como motor visual deja de ser el enfoque acordado para esta etapa; la vista prevista es de terminal ANSI.
+- No se exige que el generador devuelva un diccionario ni campos duplicados como filas hexadecimales y coordenadas de ruta.
+- Los nombres concretos y los métodos de `mazegen-1.0.0/` son ilustrativos, no parte del contrato público del proyecto.
+
+### Pendiente de integración
+
+- Acordar la API concreta del generador propio conforme a `Contract.md`.
+- Adaptar el flujo entre configuración validada, generador, exportador y renderizador.
+- Definir y probar los caracteres, colores y estrategia de redibujado de la terminal, sin fijarlos en el modelo de datos.
+- Resuelto el 2026-12-26: retirar la dependencia `mlx` y su wheel local, ya que la visualización será ANSI y no hay imports de `mlx` en el código de la aplicación.
+- Añadir pruebas de integración para las invariantes de grilla, solución, exportación y separación de ANSI.
+
+## 7. Retirada de MiniLibX y verificación del entorno (2026-12-26)
+
+Se eliminó `mlx` de las dependencias del proyecto porque la visualización acordada se hará en terminal ANSI. El wheel estaba en una ruta local ausente del repositorio y excluida por `.gitignore`, lo que impedía que otros clones resolvieran el entorno. Se regeneraron `uv.lock` y `requirements.txt` sin esa dependencia.
+
+### Comprobaciones
+
+- `make tests`: correcto, 90 pruebas pasan después de actualizar el lockfile.
+- `make lint`: bloqueado por flake8 en `parser_argument/__init__.py` (`F401`, import de `validate_input` no usado según flake8).
+- mypy ejecutado por separado: informa 64 errores existentes, incluidos retornos opcionales incompatibles con el uso, una asignación incorrecta en `a_maze_ing.py` y tests sin anotaciones.
+
+### Pendiente para habilitar CI y reglas requeridas en PR
+
+- Resolver el baseline de flake8 y decidir si mypy se incorporará como check obligatorio ahora o después de corregir sus errores.
+- Añadir un workflow que ejecute al menos las pruebas en pull requests a `main` y en pushes a `main`.
+- Publicar el workflow y luego marcar su check como requerido en las reglas de `main`.
+- Integrar los cambios de `docs` a `main` mediante PR; actualizar otras ramas desde `main` después de la integración para evitar divergencias paralelas.
