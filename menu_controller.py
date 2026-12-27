@@ -1,3 +1,10 @@
+"""State and key-action loop for the extended terminal menu.
+
+This module is separate from ``play.py``. It provides regeneration, path
+visibility, wall-color cycling, and player movement; the application must call
+``run_menu`` to use these controls.
+"""
+
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -22,6 +29,18 @@ CLEAR = "\033[H\033[J"
 
 @dataclass
 class SessionState:
+    """Mutable view state shared by the menu and its rendering callback.
+
+    Attributes:
+        generator: Generated maze object, including ``grid`` and
+            ``regenerate()``.
+        entry: Cell where the player starts and returns after regeneration.
+        player: Current player coordinate.
+        show_path: Whether the renderer should highlight the shortest route.
+        color_idx: Index of the currently selected wall color.
+        colors: Ordered palette cycled by the color action.
+    """
+
     generator: Any
     entry: tuple[int, int]
     player: tuple[int, int]
@@ -31,15 +50,25 @@ class SessionState:
 
     @property
     def wall_color(self) -> str:
+        """Return the selected palette name."""
         return self.colors[self.color_idx]
 
     @property
     def ansi_wall_color(self) -> int:
+        """Return the ANSI foreground code for the selected wall color."""
         return ANSI_COLORS[self.wall_color]
 
 
 def apply_action(state: SessionState, key: str) -> bool:
-    """Apply a single key press. Returns False to quit."""
+    """Apply one menu key and report whether the menu should continue.
+
+    ``WASD`` moves only through open walls, ``R`` regenerates and resets the
+    player, ``P`` toggles the path, and ``C`` advances the color palette.
+    ``Q`` and empty input request exit. Unknown keys leave the state unchanged.
+
+    Returns:
+        False for quit; True for all other inputs.
+    """
     action = key.upper()
     if action in ("Q", ""):
         return False
@@ -66,7 +95,17 @@ def run_menu(
     read_key: Callable[[], str],
     render_maze: Callable[..., str],
 ) -> None:
-    """Run the interactive terminal loop until Q or KeyboardInterrupt."""
+    """Render frames and dispatch keys until the user quits.
+
+    Args:
+        state: Session state containing the generator and visual selections.
+        read_key: Callback returning one key, without requiring Enter.
+        render_maze: Callback that accepts the maze and current visual state,
+            returning one rendered frame.
+
+    The function does not read terminal settings itself; the supplied
+    ``read_key`` callback owns terminal mode changes and cleanup.
+    """
     while True:
         frame = render_maze(
             state.generator,

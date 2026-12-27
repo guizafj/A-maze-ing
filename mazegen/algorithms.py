@@ -1,3 +1,5 @@
+"""Maze-carving algorithms that operate on wall-bit grids."""
+
 import random
 from mazegen.grid import DIRECTIONS, new_grid, open_wall
 
@@ -6,7 +8,19 @@ def unvisited_neighbours(
     x: int, y: int, width: int, height: int,
     visited: set[tuple[int, int]]
 ) -> list[tuple[str, int, int]]:
-    """Return the direction and position of each unvisited neighbour."""
+    """Find in-bounds, unvisited neighbours of a cell.
+
+    Args:
+        x: Source column.
+        y: Source row.
+        width: Grid width in cells.
+        height: Grid height in cells.
+        visited: Coordinates that must not be entered, including the 42.
+
+    Returns:
+        ``(direction, neighbour_x, neighbour_y)`` candidates in the
+        direction-map iteration order.
+    """
     result: list[tuple[str, int, int]] = []
     for direction, (dx, dy, _, _) in DIRECTIONS.items():
         nx = x + dx
@@ -21,7 +35,15 @@ def generate_dfs(
     width: int, height: int,
     blocked: set[tuple[int, int]], rng: random.Random
 ) -> list[list[int]]:
-    """Return a perfect maze that avoids the blocked cells."""
+    """Carve a perfect maze with randomized depth-first search.
+
+    The walk starts at ``(0, 0)`` and uses ``rng`` for reproducible choices.
+    Cells in ``blocked`` are treated as already visited and remain closed.
+    Each opened edge is mirrored in the neighbouring cell.
+
+    Returns:
+        A ``height`` by ``width`` grid of four-bit wall masks.
+    """
     grid = new_grid(width, height)
     visited = set(blocked)
     visited.add((0, 0))

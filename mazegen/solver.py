@@ -1,10 +1,25 @@
+"""Shortest-path search over a maze represented by wall-bit cells."""
+
 from collections import deque
 from mazegen.grid import DIRECTIONS
 
 
 def shortest_path(grid: list[list[int]], entry: tuple[int, int],
                   exit_cell: tuple[int, int]) -> str:
-    """Return the shortest path as a string of N, E, S and W steps."""
+    """Find a shortest open route with breadth-first search.
+
+    Args:
+        grid: Rectangular wall-mask grid indexed as ``grid[y][x]``.
+        entry: Starting cell as ``(x, y)``.
+        exit_cell: Destination cell as ``(x, y)``.
+
+    Returns:
+        A string of cardinal steps ``N``, ``E``, ``S``, and ``W``. The empty
+        string is a valid path when entry and exit are the same cell.
+
+    Raises:
+        ValueError: If no path connects the two cells.
+    """
     queue = deque([(entry, "")])
     visited = {entry}
     while queue:

@@ -6,11 +6,16 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/24 21:48:03 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 04:18:15 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/27 05:16:43 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
-"""Entry point for the A-Maze-ing maze generator."""
+"""Application entry point for configuration, generation, and play.
+
+The module validates the configuration, constructs :class:`MazeGenerator`,
+generates its initial maze, and starts the terminal game loop. Parsing, maze
+algorithms, and ANSI rendering remain in their own modules.
+"""
 
 import sys
 from typing import Any
@@ -36,7 +41,14 @@ def write_maze(maze: MazeGenerator, path: str) -> None:
 
 
 def build_generator(config: dict[str, Any]) -> MazeGenerator:
-    """Translate the validated configuration into a maze generator."""
+    """Create a generator from the normalized configuration.
+
+    Args:
+        config: Validated settings returned by ``validate_input``.
+
+    Returns:
+        A prepared generator. Call ``generate`` before using its grid or path.
+    """
     return MazeGenerator(
         width=config["WIDTH"],
         height=config["HEIGHT"],
@@ -49,7 +61,12 @@ def build_generator(config: dict[str, Any]) -> MazeGenerator:
 
 
 def main() -> None:
-    """Parse CLI arguments, validate the configuration file, and run."""
+    """Validate CLI arguments, generate a maze, and start terminal play.
+
+    The program expects exactly one configuration-file argument. Expected
+    input and generation errors are reported to stderr with a nonzero exit;
+    Ctrl+C during play is handled as a clean exit.
+    """
     if len(sys.argv) != 2:
         print(
             "Error: invalid arguments. Usage: "

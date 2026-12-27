@@ -1,4 +1,5 @@
-# 42 pattern
+"""Coordinates and placement rules for the maze's closed-cell 42 pattern."""
+
 PATTERN_42: list[str] = [
     "X...XXX",
     "X.....X",
@@ -9,7 +10,16 @@ PATTERN_42: list[str] = [
 
 
 def pattern_cells(start_x: int, start_y: int) -> set[tuple[int, int]]:
-    """Return the maze cells covered by the 42 pattern."""
+    """Translate the pattern template to maze coordinates.
+
+    Args:
+        start_x: Column of the template's upper-left corner.
+        start_y: Row of the template's upper-left corner.
+
+    Returns:
+        Coordinates for template positions marked ``X``. Dots do not become
+        blocked cells.
+    """
     cells: set[tuple[int, int]] = set()
     for row, line in enumerate(PATTERN_42):
         for col, char in enumerate(line):
@@ -19,7 +29,13 @@ def pattern_cells(start_x: int, start_y: int) -> set[tuple[int, int]]:
 
 
 def place_pattern(width: int, height: int) -> set[tuple[int, int]]:
-    """Return the centred pattern, or an empty set if it does not fit."""
+    """Place the centered 7x5 pattern when the maze is at least 9x7.
+
+    The extra one-cell margin on each axis keeps the pattern away from the
+    outer border. Returning an empty set is the single signal that the pattern
+    was omitted; callers may then report a warning without repeating this
+    size calculation.
+    """
     if width < 9 or height < 7:
         return set()
     start_x = (width - 7) // 2

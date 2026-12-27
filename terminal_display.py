@@ -96,6 +96,7 @@ def render_maze(
         show_path: Whether cells on the validated path are highlighted.
         wall_color: ANSI foreground color number for walls. Supported values
             are the standard and bright foreground colors in ``WALL_COLORS``.
+        player: Optional ``(x, y)`` coordinate rendered as the player marker.
 
     Returns:
         The drawing, with newline separators and ANSI escape sequences.

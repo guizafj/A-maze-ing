@@ -6,7 +6,17 @@ from mazegen.braid import braid
 
 
 class MazeGenerator:
-    """Generate a maze and its shortest solution."""
+    """Generate a maze, expose its structure, and compute its shortest path.
+
+    The grid is stored row-first as ``grid[y][x]``. Each cell is a four-bit
+    mask where a set bit denotes a closed wall. With ``perfect=True``, DFS
+    leaves a spanning-tree maze. Otherwise, braiding adds routes while
+    avoiding open 3x3 regions. The 42 cells remain blocked in both modes.
+
+    A seeded instance owns one ``random.Random`` object. Calling
+    :meth:`generate` or :meth:`regenerate` repeatedly advances that same
+    random stream, so the sequence is reproducible across program runs.
+    """
 
     def __init__(
         self,
@@ -18,7 +28,22 @@ class MazeGenerator:
         seed: int | None = None,
         algorithm: str | None = None,
     ) -> None:
-        """Store the parameters and check that the maze is possible."""
+        """Store generation parameters and prepare the pattern and RNG.
+
+        Args:
+            width: Number of columns.
+            height: Number of rows.
+            entry: Entry coordinate ``(x, y)``.
+            exit_cell: Exit coordinate ``(x, y)``.
+            perfect: Whether to keep the DFS spanning tree unbraided.
+            seed: Optional seed for a repeatable sequence of mazes.
+            algorithm: Optional algorithm name; currently only ``dfs`` is
+                supported.
+
+        Raises:
+            ValueError: If an endpoint lies inside the 42 or the algorithm is
+                unsupported.
+        """
         self.width = width
         self.height = height
         self.entry = entry
@@ -38,7 +63,13 @@ class MazeGenerator:
             raise ValueError(f"Unknown algorithm: {algorithm}")
 
     def generate(self) -> None:
-        """Create a new maze and solve it."""
+        """Generate the current maze and compute its shortest path.
+
+        A new grid is carved using the instance RNG. Non-perfect mode then
+        applies braiding before breadth-first search computes ``path``.
+        The resulting grid, path, pattern, and warnings are available on the
+        instance.
+        """
         self.grid = generate_dfs(
             self.width,
             self.height,
@@ -50,5 +81,9 @@ class MazeGenerator:
         self.path = shortest_path(self.grid, self.entry, self.exit_cell)
 
     def regenerate(self) -> None:
-        """Advance self.rng and rebuild the maze and its solution."""
+        """Advance the instance RNG and replace the grid and shortest path.
+
+        Reusing the same RNG gives a different next maze for a fixed seed,
+        while repeating the same sequence of calls reproduces the same mazes.
+        """
         self.generate()
