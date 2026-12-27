@@ -1,6 +1,10 @@
+import sys
+import termios
+import tty
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
+
 
 WALL_COLORS: tuple[str, ...] = ("cyan", "yellow", "green", "magenta", "white")
 ANSI_COLORS: dict[str, int] = {
@@ -59,6 +63,17 @@ def apply_action(state: SessionState, key: str) -> bool:
             if (grid[py][px] & WALL_BITS[action]) == 0:
                 state.player = (nx, ny)
     return True
+
+
+def read_key() -> str:
+    """Read one key without waiting for Enter."""
+    fd = 0
+    settings = termios.tcgetattr(fd)
+    try:
+        tty.setcbreak(fd)
+        return sys.stdin.read(1).lower()
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, settings)
 
 
 def run_menu(
