@@ -221,5 +221,5 @@ def validate_input(path: str) -> dict[str, Any]:
     config = cast_values_to_dict(raw_config)
     check_values_validity(config)
     validate_entry_exit(config)
-    check_42_pattern_size(config)
+#   check_42_pattern_size(config)
     return values_to_default(config)
