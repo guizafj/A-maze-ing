@@ -58,7 +58,7 @@ def main() -> None:
             entry=maze.entry,
             player=maze.entry,
         )
-        run_menu(state, read_key, render_maze)sdsssdawdawdawdaw
+        run_menu(state, read_key, render_maze)
     except KeyboardInterrupt:
         print("\nBye!")
     except (OSError, ValueError) as error:
