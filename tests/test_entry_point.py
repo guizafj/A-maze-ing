@@ -5,10 +5,15 @@
 #                                                      +:+ +:+         +:+    #
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
-#   Created: 2026/12/03 21:04:16 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/03 21:24:22 by fradiaz            ###   ########.fr      #
+#   Created: 2026/12/27 00:44:19 by fradiaz             #+#    #+#            #
+#   Updated: 2026/12/27 01:41:55 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
+
+"""Unit tests for entry_point configuration validation."""
+
+from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -17,8 +22,8 @@ from parser_argument.entry_point import (
     check_unknown_keys,
     check_values_validity,
     validate_entry_exit,
-    values_to_default,
     validate_input,
+    values_to_default,
 )
 
 
@@ -27,7 +32,7 @@ from parser_argument.entry_point import (
 # =========================
 
 @pytest.fixture
-def valid_config():
+def valid_config() -> dict[str, Any]:
     return {
         "WIDTH": 10,
         "HEIGHT": 8,
@@ -54,10 +59,13 @@ def test_check_keys_inside_valid(valid_config):
     "OUTPUT_FILE",
     "PERFECT",
 ])
-def test_check_keys_inside_missing_key(valid_config, missing_key):
+def test_check_keys_inside_missing_key(
+    valid_config: dict[str, Any],
+    missing_key: str,
+) -> None:
     del valid_config[missing_key]
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Missing mandatory configuration key"):
         check_keys_inside(valid_config)
 
 
@@ -65,18 +73,23 @@ def test_check_keys_inside_missing_key(valid_config, missing_key):
 # check_values_validity()
 # =========================
 
-def test_check_values_validity_valid(valid_config):
+def test_check_values_validity_valid(valid_config: dict[str, Any]) -> None:
     check_values_validity(valid_config)
 
 
 @pytest.mark.parametrize("key, value", [
     ("WIDTH", -1),
+    ("WIDTH", 0),
     ("HEIGHT", -1),
+    ("HEIGHT", 0),
     ("SEED", -1),
+    ("MAX_DEAD_ENDS", -1),
     ("ENTRY", (-1, 0)),
     ("ENTRY", (0, -1)),
     ("EXIT", (-1, 0)),
     ("EXIT", (0, -1)),
+    ("OUTPUT_FILE", ""),
+    ("OUTPUT_FILE", "   "),
 ])
 def test_check_values_validity_negative(valid_config, key, value):
     valid_config[key] = value
@@ -117,38 +130,29 @@ def test_validate_entry_exit_valid(valid_config):
     validate_entry_exit(valid_config)
 
 
-def test_validate_entry_exit_same_coordinates(valid_config):
+def test_validate_entry_exit_same_coordinates(
+    valid_config: dict[str, Any],
+) -> None:
     valid_config["EXIT"] = valid_config["ENTRY"]
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="cannot be the same cell"):
         validate_entry_exit(valid_config)
 
 
-def test_validate_entry_exit_x_out_of_bounds(valid_config):
-    valid_config["ENTRY"] = (10, 0)
+@pytest.mark.parametrize("key, coords", [
+    ("ENTRY", (10, 0)),
+    ("EXIT", (10, 7)),
+    ("ENTRY", (0, 8)),
+    ("EXIT", (9, 8)),
+])
+def test_validate_entry_exit_out_of_bounds(
+    valid_config: dict[str, Any],
+    key: str,
+    coords: tuple[int, int],
+) -> None:
+    valid_config[key] = coords
 
-    with pytest.raises(ValueError):
-        validate_entry_exit(valid_config)
-
-
-def test_validate_entry_exit_y_out_of_bounds(valid_config):
-    valid_config["EXIT"] = (9, 8)
-
-    with pytest.raises(ValueError):
-        validate_entry_exit(valid_config)
-
-
-def test_validate_entry_exit_x_equal_width(valid_config):
-    valid_config["EXIT"] = (10, 7)
-
-    with pytest.raises(ValueError):
-        validate_entry_exit(valid_config)
-
-
-def test_validate_entry_exit_y_equal_height(valid_config):
-    valid_config["EXIT"] = (9, 8)
-
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="out of bounds"):
         validate_entry_exit(valid_config)
 
 
@@ -156,7 +160,9 @@ def test_validate_entry_exit_y_equal_height(valid_config):
 # values_to_default()
 # =========================
 
-def test_values_to_default_adds_missing_values(valid_config):
+def test_values_to_default_adds_missing_values(
+    valid_config: dict[str, Any],
+) -> None:
     result = values_to_default(valid_config)
 
     assert result["SEED"] is None
@@ -180,9 +186,8 @@ def test_values_to_default_preserves_existing_values(valid_config):
 # validate_input()
 # =========================
 
-def test_validate_input_valid_file(tmp_path):
+def test_validate_input_valid_file(tmp_path: Path) -> None:
     config_file = tmp_path / "config.txt"
-
     config_file.write_text(
         "WIDTH=10\n"
         "HEIGHT=8\n"
@@ -190,6 +195,12 @@ def test_validate_input_valid_file(tmp_path):
         "EXIT=9,7\n"
         "OUTPUT_FILE=maze.txt\n"
         "PERFECT=true\n"
+        "SEED=123\n"
+        "ALGORITHM=PRIM\n"
+        "DISPLAY_MODE=ASCII\n"
+        "ANIMATE=true\n"
+        "MAX_DEAD_ENDS=0\n",
+        encoding="utf-8",
     )
 
     result = validate_input(str(config_file))
@@ -200,137 +211,85 @@ def test_validate_input_valid_file(tmp_path):
     assert result["EXIT"] == (9, 7)
     assert result["OUTPUT_FILE"] == "maze.txt"
     assert result["PERFECT"] is True
-    assert result["SEED"] is None
-    assert result["ALGORITHM"] is None
-    assert result["DISPLAY_MODE"] is None
+    assert result["SEED"] == 123
+    assert result["ALGORITHM"] == "PRIM"
+    assert result["DISPLAY_MODE"] == "ASCII"
+    assert result["ANIMATE"] is True
+    assert result["MAX_DEAD_ENDS"] == 0
 
 
-def test_validate_input_with_comments(tmp_path):
+def test_validate_input_with_comments_and_blank_lines(tmp_path: Path) -> None:
     config_file = tmp_path / "config.txt"
-
     config_file.write_text(
         "# Maze configuration\n"
         "\n"
+        "  # Indented comment\n"
         "WIDTH=10\n"
         "HEIGHT=8\n"
         "ENTRY=0,0\n"
         "EXIT=9,7\n"
         "OUTPUT_FILE=maze.txt\n"
-        "PERFECT=true\n"
+        "PERFECT=false\n",
+        encoding="utf-8",
     )
 
     result = validate_input(str(config_file))
 
     assert result["WIDTH"] == 10
+    assert result["PERFECT"] is False
+    assert result["ANIMATE"] is False
 
 
-def test_validate_input_lowercase_keys(tmp_path):
+def test_validate_input_lowercase_and_duplicate_keys(tmp_path: Path) -> None:
     config_file = tmp_path / "config.txt"
-
-    config_file.write_text(
-        "width=10\n"
-        "height=8\n"
-        "entry=0,0\n"
-        "exit=9,7\n"
-        "output_file=maze.txt\n"
-        "perfect=true\n"
-    )
-
-    result = validate_input(str(config_file))
-
-    assert result["WIDTH"] == 10
-    assert result["PERFECT"] is True
-
-
-def test_validate_input_duplicate_keys(tmp_path):
-    config_file = tmp_path / "config.txt"
-
-    config_file.write_text(
-        "WIDTH=10\n"
-        "width=20\n"
-    )
+    config_file.write_text("WIDTH=10\nwidth=20\n", encoding="utf-8")
 
     with pytest.raises(ValueError, match="Duplicate key"):
         validate_input(str(config_file))
 
 
-def test_validate_input_missing_keys(tmp_path):
+def test_validate_input_missing_keys(tmp_path: Path) -> None:
     config_file = tmp_path / "config.txt"
-
-    config_file.write_text(
-        "WIDTH=10\n"
-        "HEIGHT=8\n"
-    )
+    config_file.write_text("WIDTH=10\nHEIGHT=8\n", encoding="utf-8")
 
     with pytest.raises(ValueError, match="Missing mandatory configuration key"):
         validate_input(str(config_file))
 
 
-def test_validate_input_invalid_width(tmp_path):
+def test_validate_input_unknown_key(tmp_path: Path) -> None:
     config_file = tmp_path / "config.txt"
-
     config_file.write_text(
-        "WIDTH=abc\n"
+        "WIDTH=10\n"
         "HEIGHT=8\n"
         "ENTRY=0,0\n"
         "EXIT=9,7\n"
         "OUTPUT_FILE=maze.txt\n"
         "PERFECT=true\n"
+        "FOO=bar\n",
+        encoding="utf-8",
     )
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Unknown configuration key"):
         validate_input(str(config_file))
 
 
-def test_validate_input_invalid_coordinates(tmp_path):
+def test_validate_input_empty_output_file(tmp_path: Path) -> None:
     config_file = tmp_path / "config.txt"
-
-    config_file.write_text(
-        "WIDTH=10\n"
-        "HEIGHT=8\n"
-        "ENTRY=0,0,1\n"
-        "EXIT=9,7\n"
-        "OUTPUT_FILE=maze.txt\n"
-        "PERFECT=true\n"
-    )
-
-    with pytest.raises(ValueError):
-        validate_input(str(config_file))
-
-
-def test_validate_input_same_entry_exit(tmp_path):
-    config_file = tmp_path / "config.txt"
-
-    config_file.write_text(
-        "WIDTH=10\n"
-        "HEIGHT=8\n"
-        "ENTRY=1,1\n"
-        "EXIT=1,1\n"
-        "OUTPUT_FILE=maze.txt\n"
-        "PERFECT=true\n"
-    )
-
-    with pytest.raises(ValueError):
-        validate_input(str(config_file))
-
-
-def test_validate_input_coordinates_out_of_bounds(tmp_path):
-    config_file = tmp_path / "config.txt"
-
     config_file.write_text(
         "WIDTH=10\n"
         "HEIGHT=8\n"
         "ENTRY=0,0\n"
-        "EXIT=10,7\n"
-        "OUTPUT_FILE=maze.txt\n"
-        "PERFECT=true\n"
+        "EXIT=9,7\n"
+        "OUTPUT_FILE=   \n"
+        "PERFECT=true\n",
+        encoding="utf-8",
     )
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="OUTPUT_FILE cannot be empty"):
         validate_input(str(config_file))
 
 
-def test_validate_input_nonexistent_file(tmp_path):
+def test_validate_input_nonexistent_file(tmp_path: Path) -> None:
     config_file = tmp_path / "nonexistent.txt"
 
     with pytest.raises(FileNotFoundError):

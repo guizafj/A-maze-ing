@@ -6,7 +6,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/24 21:48:03 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 00:29:57 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/27 01:44:55 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -14,9 +14,10 @@
 
 import sys
 from typing import Any
-from ver import show
+
 from mazegen import MazeGenerator
 from parser_argument.entry_point import validate_input
+from terminal_display import show
 
 
 def build_generator(config: dict[str, Any]) -> MazeGenerator:
@@ -47,15 +48,13 @@ def main() -> None:
         config = validate_input(sys.argv[1])
         maze = build_generator(config)
         maze.generate()
+        show(maze)
     except (OSError, ValueError) as error:
         print(f"Configuration error: {error}", file=sys.stderr)
         sys.exit(1)
     except Exception as error:
         print(f"Unexpected error: {error}", file=sys.stderr)
         sys.exit(1)
-    for warning in maze.warnings:
-        print(f"Warning: {warning}", file=sys.stderr)
-    show(maze)
 
 
 if __name__ == "__main__":

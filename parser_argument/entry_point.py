@@ -7,13 +7,12 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/27 00:29:38 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 00:29:39 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/27 01:45:45 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
 """Configuration file reader and validator for A-Maze-ing."""
 
-import sys
 from typing import Any
 
 from .aux_entry_point import cast_values_to_dict, parser_line
@@ -34,9 +33,6 @@ OPTIONAL_KEYS: tuple[str, ...] = (
     "ANIMATE",
     "MAX_DEAD_ENDS",
 )
-
-MIN_WIDTH_FOR_42: int = 9
-MIN_HEIGHT_FOR_42: int = 7
 
 
 def check_keys_inside(config: dict[str, Any]) -> None:
@@ -151,24 +147,6 @@ def validate_entry_exit(config: dict[str, Any]) -> None:
         )
 
 
-def check_42_pattern_size(config: dict[str, Any]) -> None:
-    """Warn on stderr if the maze is too small to draw the '42' pattern.
-
-    Args:
-        config: Dictionary of typed configuration entries.
-    """
-    if (
-        config["WIDTH"] < MIN_WIDTH_FOR_42
-        or config["HEIGHT"] < MIN_HEIGHT_FOR_42
-    ):
-        print(
-            "Warning: maze size is too small to display the '42' pattern "
-            f"(minimum {MIN_WIDTH_FOR_42}x{MIN_HEIGHT_FOR_42}). "
-            "The pattern will be omitted.",
-            file=sys.stderr,
-        )
-
-
 def values_to_default(config: dict[str, Any]) -> dict[str, Any]:
     """Populate default values for optional configuration keys.
 
@@ -221,5 +199,4 @@ def validate_input(path: str) -> dict[str, Any]:
     config = cast_values_to_dict(raw_config)
     check_values_validity(config)
     validate_entry_exit(config)
-#   check_42_pattern_size(config)
     return values_to_default(config)
