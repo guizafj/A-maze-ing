@@ -200,7 +200,8 @@ def make_animator(
         """Draw one frame if this step is due."""
         nonlocal steps
         steps += 1
-        if steps % max(1, len(grid) * len(grid[0]) // MAX_FRAMES):
+        cells = len(grid) * len(grid[0])
+        if steps % -(-cells // MAX_FRAMES):
             return
         view = SimpleNamespace(
             grid=grid, entry=entry, exit_cell=exit_cell,
