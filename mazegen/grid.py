@@ -28,3 +28,16 @@ def open_wall(
         raise ValueError(f"Wall {direction} of ({x}, {y}) is a border")
     grid[y][x] &= ~bit
     grid[ny][nx] &= ~opposite
+
+
+def close_wall(
+    grid: list[list[int]], x: int, y: int, direction: str
+) -> None:
+    """Close a wall in a cell and in its neighbour."""
+    dx, dy, bit, opposite = DIRECTIONS[direction]
+    nx = x + dx
+    ny = y + dy
+    if (nx < 0 or nx >= len(grid[0]) or ny < 0 or ny >= len(grid)):
+        raise ValueError(f"Wall {direction} of ({x}, {y}) is a border")
+    grid[y][x] |= bit
+    grid[ny][nx] |= opposite
