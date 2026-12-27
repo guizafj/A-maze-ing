@@ -6,7 +6,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/27 00:44:26 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 01:32:12 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/27 16:35:57 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -161,7 +161,6 @@ def test_cast_values_to_dict_valid() -> None:
         "PERFECT": "TRUE",
         "SEED": "42",
         "ANIMATE": "true",
-        "MAX_DEAD_ENDS": "2",
     }
 
     result = cast_values_to_dict(config)
@@ -174,7 +173,6 @@ def test_cast_values_to_dict_valid() -> None:
         "PERFECT": True,
         "SEED": 42,
         "ANIMATE": True,
-        "MAX_DEAD_ENDS": 2,
     }
 
 
@@ -206,7 +204,6 @@ def test_cast_values_to_dict_empty() -> None:
     {"PERFECT": "maybe"},
     {"SEED": "abc"},
     {"ANIMATE": "maybe"},
-    {"MAX_DEAD_ENDS": "abc"},
 ])
 def test_cast_values_to_dict_invalid_values(config: dict[str, Any]) -> None:
     with pytest.raises(ValueError):

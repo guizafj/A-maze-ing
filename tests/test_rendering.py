@@ -56,3 +56,15 @@ def test_pattern_cells_fit_inside_minimum_grid() -> None:
 
     assert pattern
     assert all(0 <= x < 9 and 0 <= y < 7 for x, y in pattern)
+
+
+def test_render_maze_draws_unfinished_maze_without_path() -> None:
+    maze = SimpleNamespace(
+        grid=[[15, 15]],
+        entry=(0, 0),
+        exit_cell=(1, 0),
+        path="",
+        pattern=set(),
+    )
+
+    assert "EE" in render_maze(maze, show_path=False)

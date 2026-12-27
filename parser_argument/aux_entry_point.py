@@ -7,7 +7,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/27 00:29:35 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 00:29:36 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/27 16:33:07 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -129,6 +129,4 @@ def cast_values_to_dict(raw_config: dict[str, Any]) -> dict[str, Any]:
             parsed[key] = cast_to_int(value)
         elif key == "ANIMATE":
             parsed[key] = cast_to_boolean(value)
-        elif key == "MAX_DEAD_ENDS":
-            parsed[key] = cast_to_int(value)
     return parsed

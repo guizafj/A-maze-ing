@@ -7,7 +7,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/27 00:29:38 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 01:45:45 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/27 16:32:15 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -29,9 +29,7 @@ REQUIRED_KEYS: tuple[str, ...] = (
 OPTIONAL_KEYS: tuple[str, ...] = (
     "SEED",
     "ALGORITHM",
-    "DISPLAY_MODE",
     "ANIMATE",
-    "MAX_DEAD_ENDS",
 )
 
 
@@ -109,13 +107,6 @@ def check_values_validity(config: dict[str, Any]) -> None:
                 f"SEED cannot be negative, got {config['SEED']}"
             )
 
-    if "MAX_DEAD_ENDS" in config and config["MAX_DEAD_ENDS"] is not None:
-        if config["MAX_DEAD_ENDS"] < 0:
-            raise ValueError(
-                "MAX_DEAD_ENDS cannot be negative, "
-                f"got {config['MAX_DEAD_ENDS']}"
-            )
-
 
 def validate_entry_exit(config: dict[str, Any]) -> None:
     """Ensure ENTRY and EXIT are distinct and within maze boundaries.
@@ -159,9 +150,7 @@ def values_to_default(config: dict[str, Any]) -> dict[str, Any]:
     defaults: dict[str, Any] = {
         "SEED": None,
         "ALGORITHM": None,
-        "DISPLAY_MODE": None,
         "ANIMATE": False,
-        "MAX_DEAD_ENDS": None,
     }
     for key, default_value in defaults.items():
         config.setdefault(key, default_value)

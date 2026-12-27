@@ -6,7 +6,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/03 21:04:16 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 02:20:52 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/27 16:44:41 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -83,7 +83,6 @@ def test_check_values_validity_valid(valid_config: dict[str, Any]) -> None:
     ("HEIGHT", -1),
     ("HEIGHT", 0),
     ("SEED", -1),
-    ("MAX_DEAD_ENDS", -1),
     ("ENTRY", (-1, 0)),
     ("ENTRY", (0, -1)),
     ("EXIT", (-1, 0)),
@@ -167,19 +166,16 @@ def test_values_to_default_adds_missing_values(
 
     assert result["SEED"] is None
     assert result["ALGORITHM"] is None
-    assert result["DISPLAY_MODE"] is None
 
 
 def test_values_to_default_preserves_existing_values(valid_config):
     valid_config["SEED"] = 42
     valid_config["ALGORITHM"] = "DFS"
-    valid_config["DISPLAY_MODE"] = "ASCII"
 
     result = values_to_default(valid_config)
 
     assert result["SEED"] == 42
     assert result["ALGORITHM"] == "DFS"
-    assert result["DISPLAY_MODE"] == "ASCII"
 
 
 # =========================
@@ -197,9 +193,7 @@ def test_validate_input_valid_file(tmp_path: Path) -> None:
         "PERFECT=true\n"
         "SEED=123\n"
         "ALGORITHM=PRIM\n"
-        "DISPLAY_MODE=ASCII\n"
-        "ANIMATE=true\n"
-        "MAX_DEAD_ENDS=0\n",
+        "ANIMATE=true\n",
         encoding="utf-8",
     )
 
@@ -213,9 +207,7 @@ def test_validate_input_valid_file(tmp_path: Path) -> None:
     assert result["PERFECT"] is True
     assert result["SEED"] == 123
     assert result["ALGORITHM"] == "PRIM"
-    assert result["DISPLAY_MODE"] == "ASCII"
     assert result["ANIMATE"] is True
-    assert result["MAX_DEAD_ENDS"] == 0
 
 
 def test_validate_input_with_comments_and_blank_lines(tmp_path: Path) -> None:

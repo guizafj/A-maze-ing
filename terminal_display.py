@@ -128,7 +128,10 @@ def render_maze(
         if not (0 <= x < width and 0 <= y < height):
             raise ValueError(f"Maze {name} is outside the grid: {(x, y)}")
 
-    path_cells = _solution_cells(grid, entry, exit_cell, maze.path)
+    path_cells = (
+        _solution_cells(grid, entry, exit_cell, maze.path)
+        if show_path else set()
+    )
     pattern = maze.pattern
     if any(
         not (0 <= x < width and 0 <= y < height)
