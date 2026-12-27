@@ -6,7 +6,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/12/27 00:44:19 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 01:31:34 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/27 01:41:55 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -18,7 +18,6 @@ from typing import Any
 import pytest
 
 from parser_argument.entry_point import (
-    check_42_pattern_size,
     check_keys_inside,
     check_unknown_keys,
     check_values_validity,
@@ -74,8 +73,8 @@ def test_check_keys_inside_missing_key(
 # check_values_validity()
 # =========================
 
-def test_check_values_positives_valid(valid_config):
-    assert check_values_positives(valid_config) is True
+def test_check_values_validity_valid(valid_config: dict[str, Any]) -> None:
+    check_values_validity(valid_config)
 
 
 @pytest.mark.parametrize("key, value", [
@@ -158,34 +157,6 @@ def test_validate_entry_exit_out_of_bounds(
 
 
 # =========================
-# check_42_pattern_size()
-# =========================
-
-def test_check_42_pattern_size_warns_when_small(
-    valid_config: dict[str, Any],
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    valid_config["WIDTH"] = 6
-    valid_config["HEIGHT"] = 6
-
-    check_42_pattern_size(valid_config)
-    captured = capsys.readouterr()
-
-    assert "Warning:" in captured.err
-    assert "42" in captured.err
-
-
-def test_check_42_pattern_size_no_warning_when_large_enough(
-    valid_config: dict[str, Any],
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    check_42_pattern_size(valid_config)
-    captured = capsys.readouterr()
-
-    assert captured.err == ""
-
-
-# =========================
 # values_to_default()
 # =========================
 
@@ -226,7 +197,7 @@ def test_validate_input_valid_file(tmp_path: Path) -> None:
         "PERFECT=true\n"
         "SEED=123\n"
         "ALGORITHM=PRIM\n"
-        "DISPLAY_MODE=MLX\n"
+        "DISPLAY_MODE=ASCII\n"
         "ANIMATE=true\n"
         "MAX_DEAD_ENDS=0\n",
         encoding="utf-8",
@@ -240,9 +211,11 @@ def test_validate_input_valid_file(tmp_path: Path) -> None:
     assert result["EXIT"] == (9, 7)
     assert result["OUTPUT_FILE"] == "maze.txt"
     assert result["PERFECT"] is True
-    assert result["SEED"] is None
-    assert result["ALGORITHM"] is None
-    assert result["DISPLAY_MODE"] is None
+    assert result["SEED"] == 123
+    assert result["ALGORITHM"] == "PRIM"
+    assert result["DISPLAY_MODE"] == "ASCII"
+    assert result["ANIMATE"] is True
+    assert result["MAX_DEAD_ENDS"] == 0
 
 
 def test_validate_input_with_comments_and_blank_lines(tmp_path: Path) -> None:
