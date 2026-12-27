@@ -1,21 +1,8 @@
-# ########################################################################### #
-#   shebang: 0                                                                #
-#                                                          :::      ::::::::  #
-#   a_maze_ing.py                                        :+:      :+:    :+:  #
-#                                                      +:+ +:+         +:+    #
-#   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
-#                                                  +#+#+#+#+#+   +#+          #
-#   Created: 2026/11/24 21:48:03 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 00:29:57 by fradiaz            ###   ########.fr      #
-#                                                                             #
-# ########################################################################### #
-
-"""Entry point for the A-Maze-ing maze generator."""
-
 import sys
 from typing import Any
 from mazegen import MazeGenerator
 from parser_argument.entry_point import validate_input
+from play import play
 
 
 def build_generator(config: dict[str, Any]) -> MazeGenerator:
@@ -46,15 +33,17 @@ def main() -> None:
         config = validate_input(sys.argv[1])
         maze = build_generator(config)
         maze.generate()
+        play(maze)
+        for warning in maze.warnings:
+            print(f"Warning: {warning}", file=sys.stderr)
+    except KeyboardInterrupt:
+        print("\nBye!")
     except (OSError, ValueError) as error:
         print(f"Configuration error: {error}", file=sys.stderr)
         sys.exit(1)
     except Exception as error:
         print(f"Unexpected error: {error}", file=sys.stderr)
         sys.exit(1)
-    for warning in maze.warnings:
-    print(f"Warning: {warning}", file=sys.stderr)
-    show(maze)
 
 
 if __name__ == "__main__":

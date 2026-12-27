@@ -7,12 +7,12 @@ install:
 
 # run the script using the Python version from the environment managed by uv
 run:
-	uv run python "a_maze_ing.py"
+	uv run python a_maze_ing.py config.txt
 
 # Start the same script using Python’s built-in debugger, `pdb`. Within the
 # debugger, you can type `h` to see help or `q` to exit.
 debug:
-	uv run python -m pdb "a_maze_ing.py"
+	uv run python -m pdb a_maze_ing.py config.txt
 
 # Deletes project caches, but keeps .venv and .git.
 clean:
