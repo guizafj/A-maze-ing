@@ -14,6 +14,7 @@
 
 import sys
 from typing import Any
+from ver import show
 from mazegen import MazeGenerator
 from parser_argument.entry_point import validate_input
 
@@ -53,7 +54,7 @@ def main() -> None:
         print(f"Unexpected error: {error}", file=sys.stderr)
         sys.exit(1)
     for warning in maze.warnings:
-    print(f"Warning: {warning}", file=sys.stderr)
+        print(f"Warning: {warning}", file=sys.stderr)
     show(maze)
 
 
