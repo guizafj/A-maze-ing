@@ -1,6 +1,9 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
 [project]
-name = "a-maze-ing"
-version = "0.1.0"
+name = "mazegen"
+version = "1.0.0"
 description = "maze generator in Python"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -11,7 +14,8 @@ authors = [
     {name = "fradiaz"}
 ]
 dependencies = []
-
+[tool.setuptools]
+packages = ["mazegen"]
 [dependency-groups]
 dev = [
     "flake8>=7.4.1",
