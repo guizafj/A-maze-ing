@@ -16,6 +16,8 @@ authors = [
 dependencies = []
 [tool.setuptools]
 packages = ["mazegen"]
+[tool.setuptools.package-data]
+mazegen = ["py.typed"]
 [dependency-groups]
 dev = [
     "flake8>=7.4.1",
