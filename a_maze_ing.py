@@ -1,3 +1,17 @@
+# ########################################################################### #
+#   shebang: 0                                                                #
+#                                                          :::      ::::::::  #
+#   a_maze_ing.py                                        :+:      :+:    :+:  #
+#                                                      +:+ +:+         +:+    #
+#   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
+#                                                  +#+#+#+#+#+   +#+          #
+#   Created: 2026/11/24 21:48:03 by fradiaz             #+#    #+#            #
+#   Updated: 2026/12/27 02:52:14 by fradiaz            ###   ########.fr      #
+#                                                                             #
+# ########################################################################### #
+
+"""Entry point for the A-Maze-ing maze generator."""
+
 import sys
 from typing import Any
 from mazegen import MazeGenerator
