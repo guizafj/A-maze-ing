@@ -6,7 +6,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/24 21:48:03 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 01:44:55 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/27 02:21:59 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -54,6 +54,9 @@ def main() -> None:
     except Exception as error:
         print(f"Unexpected error: {error}", file=sys.stderr)
         sys.exit(1)
+    for warning in maze.warnings:
+    print(f"Warning: {warning}", file=sys.stderr)
+    show(maze)
 
 
 if __name__ == "__main__":
