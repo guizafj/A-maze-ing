@@ -6,6 +6,7 @@ closed again if it would violate that rule.
 """
 
 import random
+from mazegen.algorithms import StepCallback
 from mazegen.grid import DIRECTIONS, close_wall, open_wall
 
 
@@ -84,7 +85,7 @@ def open_extra_wall(
 
 def braid(
     grid: list[list[int]], blocked: set[tuple[int, int]],
-    rng: random.Random
+    rng: random.Random, on_step: StepCallback | None = None
 ) -> None:
     """Braid the maze, reducing dead ends and opening at least two loops.
 
@@ -113,5 +114,7 @@ def braid(
         if is_dead_end or loops < 2:
             if open_extra_wall(grid, x, y, blocked, rng):
                 loops += 1
+                if on_step is not None:
+                    on_step(grid)
     if loops < 2:
         raise ValueError("Maze too small for PERFECT=False: needs two loops")

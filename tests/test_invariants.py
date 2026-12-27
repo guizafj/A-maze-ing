@@ -6,6 +6,7 @@ import pytest
 
 from a_maze_ing import write_maze
 from mazegen import MazeGenerator
+from mazegen.algorithms import ALGORITHMS
 from mazegen.braid import is_open_3x3
 from mazegen.grid import DIRECTIONS
 from tests import maze_analyzer
@@ -13,10 +14,13 @@ from tests import maze_analyzer
 SIZES = [(3, 3), (8, 7), (9, 7), (10, 8), (21, 15), (30, 25)]
 
 
-def build(width: int, height: int, perfect: bool, seed: int) -> MazeGenerator:
+def build(
+    width: int, height: int, perfect: bool, seed: int,
+    algorithm: str = "dfs",
+) -> MazeGenerator:
     maze = MazeGenerator(
         width, height, (0, 0), (width - 1, height - 1),
-        perfect=perfect, seed=seed,
+        perfect=perfect, seed=seed, algorithm=algorithm,
     )
     maze.generate()
     return maze
@@ -25,10 +29,12 @@ def build(width: int, height: int, perfect: bool, seed: int) -> MazeGenerator:
 @pytest.mark.parametrize("seed", range(5))
 @pytest.mark.parametrize("perfect", [True, False])
 @pytest.mark.parametrize("width,height", SIZES)
+@pytest.mark.parametrize("algorithm", sorted(ALGORITHMS))
 def test_invariants(
-    width: int, height: int, perfect: bool, seed: int, tmp_path: Path
+    algorithm: str, width: int, height: int, perfect: bool, seed: int,
+    tmp_path: Path
 ) -> None:
-    maze = build(width, height, perfect, seed)
+    maze = build(width, height, perfect, seed, algorithm)
 
     # Shared walls match and the outer border is closed.
     for y, row in enumerate(maze.grid):
@@ -100,3 +106,17 @@ def test_constructor_rejects_invalid_input(
 ) -> None:
     with pytest.raises(ValueError):
         MazeGenerator(width, height, entry, exit_cell)
+
+
+@pytest.mark.parametrize("perfect", [True, False])
+def test_on_step_does_not_change_the_maze(perfect: bool) -> None:
+    plain = build(21, 15, perfect, 3)
+    watched = MazeGenerator(
+        21, 15, (0, 0), (20, 14), perfect=perfect, seed=3
+    )
+    steps: list[int] = []
+
+    watched.generate(on_step=lambda _grid: steps.append(1))
+
+    assert steps
+    assert watched.grid == plain.grid

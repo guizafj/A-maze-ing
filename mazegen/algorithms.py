@@ -1,7 +1,14 @@
 """Maze-carving algorithms that operate on wall-bit grids."""
 
 import random
+from collections.abc import Callable
 from mazegen.grid import DIRECTIONS, new_grid, open_wall
+
+StepCallback = Callable[[list[list[int]]], None]
+Carver = Callable[
+    [int, int, set[tuple[int, int]], random.Random, StepCallback | None],
+    list[list[int]],
+]
 
 
 def unvisited_neighbours(
@@ -33,7 +40,8 @@ def unvisited_neighbours(
 
 def generate_dfs(
     width: int, height: int,
-    blocked: set[tuple[int, int]], rng: random.Random
+    blocked: set[tuple[int, int]], rng: random.Random,
+    on_step: StepCallback | None = None
 ) -> list[list[int]]:
     """Carve a perfect maze with randomized depth-first search.
 
@@ -58,4 +66,9 @@ def generate_dfs(
         open_wall(grid, x, y, direction)
         visited.add((nx, ny))
         stack.append((nx, ny))
+        if on_step is not None:
+            on_step(grid)
     return grid
+
+
+ALGORITHMS: dict[str, Carver] = {"dfs": generate_dfs}

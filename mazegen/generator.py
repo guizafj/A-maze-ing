@@ -1,5 +1,5 @@
 import random
-from mazegen.algorithms import generate_dfs
+from mazegen.algorithms import ALGORITHMS, StepCallback
 from mazegen.pattern import place_pattern
 from mazegen.solver import shortest_path
 from mazegen.braid import braid
@@ -56,7 +56,7 @@ class MazeGenerator:
         self.entry = entry
         self.exit_cell = exit_cell
         self.perfect = perfect
-        self.algorithm = algorithm
+        self.algorithm = "dfs" if algorithm is None else algorithm.lower()
         self.rng = random.Random(seed)
         self.grid: list[list[int]] = []
         self.path = ""
@@ -66,10 +66,10 @@ class MazeGenerator:
             raise ValueError("ENTRY and EXIT cannot be inside the 42")
         if not self.pattern:
             self.warnings.append("Maze too small: 42 pattern omitted")
-        if algorithm is not None and algorithm.lower() != "dfs":
+        if self.algorithm not in ALGORITHMS:
             raise ValueError(f"Unknown algorithm: {algorithm}")
 
-    def generate(self) -> None:
+    def generate(self, on_step: StepCallback | None = None) -> None:
         """Generate the current maze and compute its shortest path.
 
         A new grid is carved using the instance RNG. Non-perfect mode then
@@ -77,20 +77,21 @@ class MazeGenerator:
         The resulting grid, path, pattern, and warnings are available on the
         instance.
         """
-        self.grid = generate_dfs(
+        self.grid = ALGORITHMS[self.algorithm](
             self.width,
             self.height,
             self.pattern,
             self.rng,
+            on_step,
         )
         if not self.perfect:
-            braid(self.grid, self.pattern, self.rng)
+            braid(self.grid, self.pattern, self.rng, on_step)
         self.path = shortest_path(self.grid, self.entry, self.exit_cell)
 
-    def regenerate(self) -> None:
+    def regenerate(self, on_step: StepCallback | None = None) -> None:
         """Advance the instance RNG and replace the grid and shortest path.
 
         Reusing the same RNG gives a different next maze for a fixed seed,
         while repeating the same sequence of calls reproduces the same mazes.
         """
-        self.generate()
+        self.generate(on_step)
