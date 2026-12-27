@@ -53,6 +53,7 @@ python3 a_maze_ing.py config.txt
 | `R` | Generate a new maze |
 | `P` | Show or hide the shortest path |
 | `C` | Change the wall colour |
+| `F` | Change the 42 pattern colour |
 | `Q` | Quit |
 
 In the drawing, `@@` is the player, `EE` the entry, `XX` the exit, `..` the
@@ -73,10 +74,8 @@ rejected with an error message.
 | `OUTPUT_FILE` | Yes | File where the maze is written | `OUTPUT_FILE=maze.txt` |
 | `PERFECT` | Yes | `True` or `False` | `PERFECT=False` |
 | `SEED` | No | Integer, 0 or greater. Random if omitted | `SEED=42` |
-| `ALGORITHM` | No | Only `dfs` is available, and it is the default | `ALGORITHM=dfs` |
-
-The parser also accepts `DISPLAY_MODE`, `ANIMATE` and `MAX_DEAD_ENDS`. They are
-reserved for future features and have no effect yet.
+| `ALGORITHM` | No | Algorithm name (defaults to `dfs`) | `ALGORITHM=dfs` |
+| `ANIMATE` | No | `True` or `False`. Animate carving steps (defaults to `False`) | `ANIMATE=True` |
 
 Complete example:
 
@@ -220,9 +219,8 @@ cp dist/mazegen-1.0.0-py3-none-any.whl .
 | `a_maze_ing.py` | Entry point: connects the modules, writes the output file and handles errors |
 | `parser_argument/` | Reads and validates the configuration file |
 | `mazegen/` | Reusable generator: grid, "42" pattern, DFS, braiding and BFS |
-| `terminal_display.py` | Draws the maze with ANSI colours |
-| `menu_controller.py` | Applies the user's key presses |
-| `play.py` | Reads the keyboard |
+| `terminal_display.py` | Draws the maze with ANSI colours and generation animation |
+| `menu_controller.py` | Handles key actions (WASD, R, P, C, F, Q) and interactive session state |
 
 ## Team and project management
 
@@ -318,8 +316,21 @@ generator:
 - **Documentation:** the revision of the data contract and the draft of this
   README.
 
-**fradiaz**: TODO: describe which AI tools were used, and for which tasks and
-parts of the project, or state that none were used.
+**fradiaz** used GitHub Copilot as a programming and code-review assistant:
+
+- **Architecture and contracts:** defining clean module interfaces and data
+  contracts between configuration parsing, terminal rendering, and maze generation.
+- **Parser and validation:** structuring input validation rules, line parsing,
+  type conversion, and boundary checks without crashes.
+- **Terminal display and interactivity:** implementing the pure ANSI renderer,
+  generation step animation (`make_animator`), non-blocking keyboard input loop
+  using `termios`/`tty`, player movement, and color palette cycling (walls and
+  42 pattern).
+- **Testing and quality:** developing test suites for the parser, menu actions,
+  animation frame limits, and terminal restoration (`pytest`), as well as fixing
+  `flake8` and strict `mypy` issues.
+- **Refactoring and integration:** resolving merge conflicts across branches,
+  cleaning up docstrings, and aligning packaging and configuration.
 
 ## License
 
