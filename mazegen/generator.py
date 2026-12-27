@@ -8,15 +8,22 @@ class MazeGenerator:
     """Generate a maze and its shortest solution."""
 
     def __init__(
-        self, width: int, height: int, entry: tuple[int, int],
-            exit_cell: tuple[int, int], perfect: bool = False,
-            seed: int | None = None, algorithm: str | None = None) -> None:
+        self,
+        width: int,
+        height: int,
+        entry: tuple[int, int],
+        exit_cell: tuple[int, int],
+        perfect: bool = False,
+        seed: int | None = None,
+        algorithm: str | None = None,
+    ) -> None:
         """Store the parameters and check that the maze is possible."""
         self.width = width
         self.height = height
         self.entry = entry
         self.exit_cell = exit_cell
         self.perfect = perfect
+        self.algorithm = algorithm
         self.rng = random.Random(seed)
         self.grid: list[list[int]] = []
         self.path = ""
@@ -29,9 +36,14 @@ class MazeGenerator:
 
     def generate(self) -> None:
         """Create a new maze and solve it."""
-        self.grid = generate_dfs(self.width, self.height, self.pattern,
-                                 self.rng)
-        if (self.perfect):
-            self.path = shortest_path(self.grid, self.entry, self.exit_cell)
-        else:
-            self.path = shortest_path(self.grid, self.entry, self.exit_cell)
+        self.grid = generate_dfs(
+            self.width,
+            self.height,
+            self.pattern,
+            self.rng,
+        )
+        self.path = shortest_path(self.grid, self.entry, self.exit_cell)
+
+    def regenerate(self) -> None:
+        """Advance self.rng and rebuild the maze and its solution."""
+        self.generate()

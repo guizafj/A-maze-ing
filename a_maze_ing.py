@@ -6,7 +6,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/24 21:48:03 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 02:52:14 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/27 04:18:15 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -14,9 +14,12 @@
 
 import sys
 from typing import Any
+
 from mazegen import MazeGenerator
+from menu_controller import SessionState, run_menu
 from parser_argument.entry_point import validate_input
-from play import play
+from play import read_key
+from terminal_display import render_maze
 
 
 def build_generator(config: dict[str, Any]) -> MazeGenerator:
@@ -47,9 +50,15 @@ def main() -> None:
         config = validate_input(sys.argv[1])
         maze = build_generator(config)
         maze.generate()
-        play(maze)
         for warning in maze.warnings:
             print(f"Warning: {warning}", file=sys.stderr)
+
+        state = SessionState(
+            generator=maze,
+            entry=maze.entry,
+            player=maze.entry,
+        )
+        run_menu(state, read_key, render_maze)
     except KeyboardInterrupt:
         print("\nBye!")
     except (OSError, ValueError) as error:
