@@ -8,6 +8,7 @@ class FakeGenerator:
         self.grid = [[13, 7]]
         self.exit_cell = (2, 0)
         self.regeneration_count = 0
+        self.warnings: list[str] = []
 
     def regenerate(self) -> None:
         self.regeneration_count += 1
@@ -61,3 +62,15 @@ def test_run_menu_stays_open_after_victory(
 
     assert "You win!" in capsys.readouterr().out
     assert generator.regeneration_count == 1
+
+
+def test_run_menu_shows_generator_warnings(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    generator = FakeGenerator()
+    generator.warnings = ["Maze too small: 42 pattern omitted"]
+    state = SessionState(generator, entry=(0, 0), player=(0, 0))
+
+    run_menu(state, lambda: "q", lambda *_args, **_kwargs: "frame")
+
+    assert "42 pattern omitted" in capsys.readouterr().out

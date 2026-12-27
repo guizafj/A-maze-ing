@@ -129,6 +129,8 @@ def run_menu(
             player=state.player,
         )
         print(CLEAR + frame)
+        for warning in state.generator.warnings:
+            print(f"Warning: {warning}")
         if state.player == state.generator.exit_cell:
             print("You win!")
         print("[WASD] Mover  [R] Regenerar  [P] Ruta  [C] Color  [Q] Salir")

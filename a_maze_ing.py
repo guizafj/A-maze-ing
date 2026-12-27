@@ -74,8 +74,6 @@ def main() -> None:
             player=maze.entry,
         )
         run_menu(state, read_key, render_maze)
-        for warning in maze.warnings:
-            print(f"Warning: {warning}", file=sys.stderr)
     except KeyboardInterrupt:
         print("\nBye!")
     except (OSError, ValueError) as error:

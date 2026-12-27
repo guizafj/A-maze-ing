@@ -44,6 +44,13 @@ class MazeGenerator:
             ValueError: If an endpoint lies inside the 42 or the algorithm is
                 unsupported.
         """
+        if width <= 0 or height <= 0:
+            raise ValueError("WIDTH and HEIGHT must be greater than 0")
+        for name, (x, y) in (("ENTRY", entry), ("EXIT", exit_cell)):
+            if not (0 <= x < width and 0 <= y < height):
+                raise ValueError(f"{name} {(x, y)} is outside the maze")
+        if entry == exit_cell:
+            raise ValueError("ENTRY and EXIT cannot be the same cell")
         self.width = width
         self.height = height
         self.entry = entry
