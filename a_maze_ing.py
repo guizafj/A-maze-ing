@@ -6,7 +6,7 @@
 #   By: fradiaz <fradiaz@student.42malaga.com>       +#+  +:+       +#+       #
 #                                                  +#+#+#+#+#+   +#+          #
 #   Created: 2026/11/24 21:48:03 by fradiaz             #+#    #+#            #
-#   Updated: 2026/12/27 05:16:43 by fradiaz            ###   ########.fr      #
+#   Updated: 2026/12/27 05:22:34 by fradiaz            ###   ########.fr      #
 #                                                                             #
 # ########################################################################### #
 
@@ -21,9 +21,8 @@ import sys
 from typing import Any
 
 from mazegen import MazeGenerator
-from menu_controller import SessionState, run_menu
+from menu_controller import SessionState, read_key, run_menu
 from parser_argument.entry_point import validate_input
-from play import read_key
 from terminal_display import render_maze
 
 
