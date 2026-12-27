@@ -5,7 +5,9 @@ from types import SimpleNamespace
 import pytest
 
 from mazegen.pattern import place_pattern
-from terminal_display import render_maze
+from mazegen import MazeGenerator
+from mazegen.algorithms import ALGORITHMS
+from terminal_display import make_animator, render_maze
 
 
 def make_small_maze() -> SimpleNamespace:
@@ -68,3 +70,19 @@ def test_render_maze_draws_unfinished_maze_without_path() -> None:
     )
 
     assert "EE" in render_maze(maze, show_path=False)
+
+@pytest.mark.parametrize("perfect", [True, False])
+@pytest.mark.parametrize("algorithm", sorted(ALGORITHMS))
+def test_animator_draws_frames_for_every_algorithm(
+    algorithm: str, perfect: bool, capsys: pytest.CaptureFixture[str]
+) -> None:
+    maze = MazeGenerator(
+        9, 7, (0, 0), (8, 6),
+        perfect=perfect, seed=1, algorithm=algorithm,
+    )
+
+    maze.generate(make_animator(
+        maze.entry, maze.exit_cell, maze.pattern, delay=0
+    ))
+
+    assert capsys.readouterr().out.count("EE") > 1

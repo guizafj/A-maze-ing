@@ -78,3 +78,15 @@ def test_run_menu_shows_generator_warnings(
     run_menu(state, lambda: "q", lambda *_args, **_kwargs: "frame")
 
     assert "42 pattern omitted" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("animate", [True, False])
+def test_regenerate_animates_only_when_enabled(animate: bool) -> None:
+    generator = FakeGenerator()
+    state = SessionState(
+        generator, entry=(0, 0), player=(0, 0), animate=animate
+    )
+
+    apply_action(state, "r")
+
+    assert (generator.on_step is not None) is animate

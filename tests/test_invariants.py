@@ -120,3 +120,13 @@ def test_on_step_does_not_change_the_maze(perfect: bool) -> None:
 
     assert steps
     assert watched.grid == plain.grid
+
+
+@pytest.mark.parametrize("perfect", [True, False])
+@pytest.mark.parametrize("algorithm", sorted(ALGORITHMS))
+def test_same_seed_gives_same_maze(algorithm: str, perfect: bool) -> None:
+    first = build(21, 15, perfect, 7, algorithm)
+    second = build(21, 15, perfect, 7, algorithm)
+
+    assert first.grid == second.grid
+    assert first.path == second.path
